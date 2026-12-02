@@ -254,6 +254,7 @@ export async function draftProject(input: DraftInput, generate: Generate | null 
         links: { github: fresh.links.github, live: fresh.links.live ?? current.links.live },
         media: current.media,
         featured: current.featured,
+        hidden: current.hidden,
         window: current.window,
         backdrop: current.backdrop,
         // Kept until the model writes new ones, so a refresh without a key does not blank them.

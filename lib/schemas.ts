@@ -59,6 +59,8 @@ export const projectSchema = z.object({
   window: z.enum(["dark", "light"]),
   backdrop: z.enum(["sea", "cloud", "moss", "plum", "ember", "dusk"]),
   featured: z.boolean().optional(),
+  /** Kept off the public site and away from the agent; still listed in the admin. */
+  hidden: z.boolean().optional(),
 });
 
 export const articleSchema = z.object({
@@ -70,6 +72,8 @@ export const articleSchema = z.object({
   url: link,
   tags,
   featured: z.boolean().optional(),
+  /** Kept off the public site and away from the agent; still listed in the admin. */
+  hidden: z.boolean().optional(),
 });
 
 export const postSchema = z.object({
@@ -88,6 +92,8 @@ export const postSchema = z.object({
   url: link,
   tags,
   featured: z.boolean().optional(),
+  /** Kept off the public site and away from the agent; still listed in the admin. */
+  hidden: z.boolean().optional(),
 });
 
 export const profileSchema = z.object({

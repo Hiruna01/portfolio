@@ -66,26 +66,29 @@ export async function readItem(type: ItemType, id: string): Promise<unknown | nu
 }
 
 // ---------- Cached reads for the public pages and the agent ----------
+// Hidden items are left out here, so no public page, project page or agent tool can reach them.
+
+const shown = <T extends { hidden?: boolean }>(items: T[]): T[] => items.filter((item) => !item.hidden);
 
 export async function getProjects(): Promise<Project[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(CONTENT_TAG);
-  return readProjects();
+  return shown(await readProjects());
 }
 
 export async function getArticles(): Promise<Article[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(CONTENT_TAG);
-  return readArticles();
+  return shown(await readArticles());
 }
 
 export async function getPosts(): Promise<Post[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(CONTENT_TAG);
-  return readPosts();
+  return shown(await readPosts());
 }
 
 export async function getProfile(): Promise<Profile> {
@@ -127,7 +130,7 @@ export async function searchContent(text: string, limit = 5): Promise<Item[]> {
   // The words are reduced to letters and digits above, so joining them with "|" is a safe OR query.
   const rows = await query<{ type: ItemType; data: unknown }>(
     `SELECT type, data FROM items
-     WHERE ${document} @@ to_tsquery('english', $1)
+     WHERE ${document} @@ to_tsquery('english', $1) AND coalesce(data->>'hidden', 'false') <> 'true'
      ORDER BY ts_rank(${document}, to_tsquery('english', $1)) DESC, position
      LIMIT $2`,
     [words.join(" | "), limit],
@@ -165,6 +168,15 @@ export async function updateItem(type: ItemType, id: string, data: unknown): Pro
 
 export async function deleteItem(type: ItemType, id: string): Promise<boolean> {
   return (await query(`DELETE FROM items WHERE type = $1 AND id = $2 RETURNING id`, [type, id])).length > 0;
+}
+
+/** Hides an item from the public site and the agent, or shows it again. */
+export async function setItemHidden(type: ItemType, id: string, hidden: boolean): Promise<boolean> {
+  const rows = await query(
+    `UPDATE items SET data = jsonb_set(data, '{hidden}', to_jsonb($3::boolean)), updated_at = now() WHERE type = $1 AND id = $2 RETURNING id`,
+    [type, id, hidden],
+  );
+  return rows.length > 0;
 }
 
 /** Moves an item one place up or down within its list. */
