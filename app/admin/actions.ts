@@ -30,6 +30,7 @@ import {
   insertItem,
   logActivity,
   moveItem,
+  setItemHidden,
   readAgentSettings,
   readItem,
   recordAttempt,
@@ -148,6 +149,17 @@ export async function moveItemAction(typeArg: string, id: string, direction: str
   await requireAdmin();
   const type = asType(typeArg);
   await moveItem(type, String(id).slice(0, 80), direction === "up" ? "up" : "down");
+  updateTag(CONTENT_TAG);
+  redirect(`/admin/${segmentFor(type)}`);
+}
+
+export async function setHiddenAction(typeArg: string, id: string, hidden: boolean): Promise<void> {
+  await requireAdmin();
+  const type = asType(typeArg);
+  const itemId = String(id).slice(0, 80);
+  if (await setItemHidden(type, itemId, hidden === true)) {
+    await logActivity(`${hidden === true ? "Hid" : "Showed"} ${LABELS[type].one}`, itemId);
+  }
   updateTag(CONTENT_TAG);
   redirect(`/admin/${segmentFor(type)}`);
 }

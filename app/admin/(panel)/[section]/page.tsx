@@ -4,7 +4,7 @@ import { ActionButton } from "@/components/admin/buttons";
 import { LABELS, SEGMENTS } from "@/lib/admin-forms";
 import { requireAdmin } from "@/lib/auth";
 import { readArticles, readPosts, readProjects } from "@/lib/store";
-import { deleteItemAction, moveItemAction } from "../../actions";
+import { deleteItemAction, moveItemAction, setHiddenAction } from "../../actions";
 
 // Moving between admin pages is not instant either: each page checks the session first (see the panel layout).
 export const instant = false;
@@ -15,7 +15,7 @@ export default async function ItemList({ params }: { params: Promise<{ section: 
   const type = SEGMENTS[section];
   if (!type) notFound();
 
-  const items: { id: string; title: string; featured?: boolean; note: string }[] =
+  const items: { id: string; title: string; featured?: boolean; hidden?: boolean; note: string }[] =
     type === "project" ? (await readProjects()).map((p) => ({ ...p, note: `${p.category}, ${p.date}` }))
     : type === "article" ? (await readArticles()).map((a) => ({ ...a, note: a.date }))
     : (await readPosts()).map((c) => ({ ...c, note: c.kind }));
@@ -50,14 +50,24 @@ export default async function ItemList({ params }: { params: Promise<{ section: 
                 </ActionButton>
               </div>
               <div className="min-w-0 flex-1">
-                <Link href={`/admin/${section}/${item.id}`} className="block truncate text-[15px] font-medium text-strong underline-offset-4 hover:underline">
+                <Link
+                  href={`/admin/${section}/${item.id}`}
+                  className={`block truncate text-[15px] font-medium underline-offset-4 hover:underline ${item.hidden ? "text-soft" : "text-strong"}`}
+                >
                   {item.title}
                 </Link>
                 <span className="text-[13px]">
                   {item.note}
-                  {item.featured ? ", on the About page" : ""}
+                  {item.hidden ? ", hidden from the site" : item.featured ? ", on the About page" : ""}
                 </span>
               </div>
+              <ActionButton
+                action={setHiddenAction.bind(null, type, item.id, !item.hidden)}
+                label={item.hidden ? `Show ${item.title} on the site` : `Hide ${item.title} from the site`}
+                className="text-[14px]"
+              >
+                {item.hidden ? "Show" : "Hide"}
+              </ActionButton>
               <Link href={`/admin/${section}/${item.id}`} className="text-[14px] transition-colors hover:text-strong">
                 Edit
               </Link>

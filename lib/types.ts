@@ -30,6 +30,7 @@ export type Project = {
   window: "dark" | "light";
   backdrop: Backdrop;
   featured?: boolean;
+  hidden?: boolean;
 };
 
 export type Article = {
@@ -41,6 +42,7 @@ export type Article = {
   url: string;
   tags: string[];
   featured?: boolean;
+  hidden?: boolean;
 };
 
 export type Post = {
@@ -56,6 +58,7 @@ export type Post = {
   url: string;
   tags: string[];
   featured?: boolean;
+  hidden?: boolean;
 };
 
 export type Profile = {

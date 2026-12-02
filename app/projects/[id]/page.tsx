@@ -17,7 +17,8 @@ import type { Project, ProjectMedia } from "@/lib/types";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
-  return projects.map((project) => ({ id: project.id }));
+  // The build needs at least one; with every project hidden, a name that matches none (it renders "not found").
+  return projects.length ? projects.map((project) => ({ id: project.id })) : [{ id: "none" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/projects/[id]">): Promise<Metadata> {

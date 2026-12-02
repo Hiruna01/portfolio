@@ -46,6 +46,12 @@ const idField: Field = {
 };
 const tagsField: Field = { name: "tags", label: "Search keywords", kind: "text", help: "Comma separated. These help the agent find this item." };
 const featuredField: Field = { name: "featured", label: "Show on the About page", kind: "checkbox" };
+const hiddenField: Field = {
+  name: "hidden",
+  label: "Hide from the site",
+  kind: "checkbox",
+  help: "Hidden items stay here in the admin but are left off every public page, out of search, and away from the agent.",
+};
 
 const when = (...kinds: string[]) => ({ field: "preview_kind", in: kinds });
 const BACKDROPS = ["sea", "cloud", "moss", "plum", "ember", "dusk"] as const;
@@ -77,6 +83,7 @@ const FIELDS: Record<ItemType, Field[]> = {
     { name: "live", label: "Live link", kind: "text", help: "Optional. Leave empty to hide the button." },
     { name: "github", label: "GitHub link", kind: "text", help: "Optional." },
     featuredField,
+    hiddenField,
     {
       name: "preview_kind",
       label: "Card preview",
@@ -129,6 +136,7 @@ const FIELDS: Record<ItemType, Field[]> = {
     { name: "url", label: "Link", kind: "text", help: "Where the article lives." },
     tagsField,
     featuredField,
+    hiddenField,
   ],
   content: [
     idField,
@@ -159,22 +167,23 @@ const FIELDS: Record<ItemType, Field[]> = {
     { name: "url", label: "Link", kind: "text" },
     tagsField,
     featuredField,
+    hiddenField,
   ],
 };
 
 export const itemFields = (type: ItemType) => FIELDS[type];
 
 const BLANK: Record<ItemType, Values> = {
-  project: { status: "completed", preview_kind: "trace", window: "dark", backdrop: "sea", featured: false },
-  article: { featured: false },
-  content: { featured: false },
+  project: { status: "completed", preview_kind: "trace", window: "dark", backdrop: "sea", featured: false, hidden: false },
+  article: { featured: false, hidden: false },
+  content: { featured: false, hidden: false },
 };
 
 export function itemToValues(type: ItemType, item: unknown | null): Values {
   if (!item) return { ...BLANK[type] };
   if (type === "article") {
     const a = item as Article;
-    return { ...a, tags: a.tags.join(", "), featured: Boolean(a.featured) };
+    return { ...a, tags: a.tags.join(", "), featured: Boolean(a.featured), hidden: Boolean(a.hidden) };
   }
   if (type === "content") {
     const c = item as Post;
@@ -186,6 +195,7 @@ export function itemToValues(type: ItemType, item: unknown | null): Values {
       thumbnail: c.thumbnail ?? "",
       tags: c.tags.join(", "),
       featured: Boolean(c.featured),
+      hidden: Boolean(c.hidden),
     };
   }
   const p = item as Project;
@@ -203,6 +213,7 @@ export function itemToValues(type: ItemType, item: unknown | null): Values {
     live: p.links.live ?? "",
     github: p.links.github ?? "",
     featured: Boolean(p.featured),
+    hidden: Boolean(p.hidden),
     window: p.window,
     backdrop: p.backdrop,
     preview_kind: p.preview.kind,
@@ -231,7 +242,7 @@ export function readValues(fields: Field[], form: FormData): Values {
 /** Turns submitted values into a record shaped like the schema expects. Not yet validated. */
 export function valuesToItem(type: ItemType, v: Values): unknown {
   const s = (name: string) => String(v[name] ?? "").trim();
-  const base = { id: s("id"), title: s("title"), tags: csv(s("tags")), featured: v.featured === true };
+  const base = { id: s("id"), title: s("title"), tags: csv(s("tags")), featured: v.featured === true, hidden: v.hidden === true };
   if (type === "article") return { ...base, date: s("date"), readingTime: s("readingTime"), summary: s("summary"), url: s("url") };
   if (type === "content") {
     const optional = (name: string) => s(name) || undefined;
