@@ -19,7 +19,7 @@ Locally the site needs no database setup: it keeps a file database in `.data/`, 
 
 1. Create a Neon Postgres database and add its connection string as `DATABASE_URL`.
 2. Add `ANTHROPIC_API_KEY`, `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH`.
-3. For image uploads from the admin, connect a Vercel Blob store (this adds `BLOB_READ_WRITE_TOKEN`).
+3. For image uploads from the admin, connect a Vercel Blob store (this adds `BLOB_STORE_ID`; the site signs in with Vercel's OIDC token, or with `BLOB_READ_WRITE_TOKEN` from an older connection).
 4. Deploy. Tables are created and seeded on the first request.
 
 ## Edit the content
