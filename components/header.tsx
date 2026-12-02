@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { Sparkles } from "lucide-react";
-import { LampToggle } from "@/components/lamp-toggle";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { StarBorder } from "@/components/ui/star-border";
 
 const pages = [
@@ -70,7 +70,7 @@ export function Header({ name }: { name: string }) {
             </Link>
           ))}
         </nav>
-        <LampToggle />
+        <ThemeToggle />
       </div>
     </header>
   );
