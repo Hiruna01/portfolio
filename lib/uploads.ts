@@ -20,7 +20,9 @@ export class UploadError extends Error {}
 
 /**
  * Saves an uploaded image and returns the address to use for it.
- * On Vercel it goes to Blob storage (needs BLOB_READ_WRITE_TOKEN). In local development it goes to public/uploads/.
+ * On Vercel it goes to Blob storage: a store connected to the project sets BLOB_STORE_ID and signs in with
+ * Vercel's OIDC token (older connections set BLOB_READ_WRITE_TOKEN instead; either works). In local
+ * development it goes to public/uploads/.
  */
 export async function storeImage(file: File): Promise<string> {
   if (file.size > MAX_BYTES) throw new UploadError("That image is over 4 MB. Choose a smaller one.");
@@ -31,7 +33,7 @@ export async function storeImage(file: File): Promise<string> {
   // The stored name is random, so nothing from the original file name reaches the file system or a URL.
   const name = `${randomBytes(12).toString("hex")}.${type.ext}`;
 
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN) {
     const { put } = await import("@vercel/blob");
     const blob = await put(`uploads/${name}`, Buffer.from(bytes), { access: "public", contentType: type.mime });
     return blob.url;
