@@ -6,7 +6,7 @@ Hiruna Dilmith's personal portfolio. The site is agent-first: the home page is a
 
 ## Before calling a change done
 
-Run `npm run lint`, `npx tsc --noEmit` and `npm run build`. The build catches Cache Components mistakes that lint and tsc do not. Hosting target is Vercel.
+Run `npm run lint`, `npx tsc --noEmit` and `npm run build`. The build catches Cache Components mistakes that lint and tsc do not. Hosting target is Vercel. Functions run in Singapore (`sin1`, set in `vercel.json`) because the Supabase database is in `ap-southeast-1`; move both together.
 
 ## Layout notes
 
