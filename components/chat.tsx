@@ -7,6 +7,7 @@ import type { ChatEvent, Item, UiBlock } from "@/lib/types";
 import { ChatResults } from "./chat-blocks";
 import { DrawnHeading } from "./drawn-heading";
 import { Markdown } from "./markdown";
+import { KoiButton } from "./koi/koi-button";
 import { MicButton } from "./mic-button";
 import { InputGroupButton } from "./ui/input-group";
 import { PromptInput } from "./ui/prompt-input";
@@ -224,6 +225,7 @@ export function Chat({ name, suggestions, enabled }: Props) {
         <div className="rise pb-6" style={order(4)}>
           {browse}
         </div>
+        <KoiButton />
       </main>
     );
   }
@@ -299,6 +301,8 @@ export function Chat({ name, suggestions, enabled }: Props) {
           </p>
         )}
       </div>
+      {/* On a phone the pinned composer fills the bottom edge, so the fish only shows on wider screens here. */}
+      <KoiButton className="max-sm:hidden" />
     </main>
   );
 }
