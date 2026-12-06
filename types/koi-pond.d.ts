@@ -7,6 +7,7 @@ declare module "koi-pond" {
     fishSize?: number | "auto";
     fishScale?: number;
     butterfly?: number;
+    still?: boolean;
     varieties?: "all" | string[];
     behavior?: "natural" | "simple";
     feeding?: boolean;
@@ -29,6 +30,7 @@ declare module "koi-pond" {
   export type KoiPond = {
     canvas: HTMLCanvasElement;
     set(options: KoiPondOptions): void;
+    addFish(options?: { variety?: string; longFin?: boolean }): unknown;
     pause(): void;
     resume(): void;
     destroy(): void;

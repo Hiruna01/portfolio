@@ -140,5 +140,45 @@ export const defaultAgentSettings: AgentSettings = {
   rateLimitWindowMinutes: 10,
 };
 
+/** Koi varieties the pond library knows, in its order. */
+export const KOI_VARIETIES = [
+  "kohaku", "showa", "asagi", "ogon", "tancho", "shiro-utsuri", "hi-utsuri", "ki-utsuri", "shiro-bekko",
+  "ai-goromo", "goshiki", "shusui", "kumonryu", "ochiba", "kujaku", "hariwake", "soragoi",
+] as const;
+
+/**
+ * The koi pond behind the public pages. The admin saves the site-wide defaults; a visitor can change
+ * their own copy from the fish button on the chat page (kept in their browser). Every field has a
+ * default, so an older or partial copy still reads. An empty `varieties` list means all of them.
+ */
+export const pondSettingsSchema = z.object({
+  count: z.number().int().min(1).max(30).default(8),
+  fishScale: z.number().min(0.5).max(2).default(1),
+  butterfly: z.number().min(0).max(1).default(0),
+  varieties: z.array(z.enum(KOI_VARIETIES)).max(KOI_VARIETIES.length).default([]),
+  colors: z.enum(["ink", "koi"]).default("ink"),
+  mode: z.enum(["bayer", "lines"]).default("bayer"),
+  tones: z.number().int().min(1).max(8).default(4),
+  pixelSize: z.number().int().min(1).max(4).default(2),
+  speed: z.number().min(0.2).max(2).default(0.8),
+  dartBoost: z.number().min(0).max(3).default(1.5),
+  dartDuration: z.number().min(0.2).max(3).default(1),
+  interactive: z.boolean().default(true),
+  behavior: z.enum(["natural", "simple"]).default("natural"),
+  feeding: z.boolean().default(false),
+  still: z.boolean().default(false),
+});
+
+export type PondSettings = z.infer<typeof pondSettingsSchema>;
+
+export const defaultPondSettings: PondSettings = pondSettingsSchema.parse({});
+
+/** Reads any stored copy over the defaults; anything that does not fit falls back to them. */
+export function readPondSettings(value: unknown, base: PondSettings = defaultPondSettings): PondSettings {
+  if (!value || typeof value !== "object") return base;
+  const parsed = pondSettingsSchema.safeParse({ ...base, ...value });
+  return parsed.success ? parsed.data : base;
+}
+
 export const itemSchemas = { project: projectSchema, article: articleSchema, content: postSchema } as const;
 export type ItemType = keyof typeof itemSchemas;

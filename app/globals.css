@@ -399,3 +399,20 @@ body {
     }
   }
 }
+
+/* The fish button's settings card (components/koi/koi-button.tsx) rises in from the button. */
+.koi-card {
+  transform-origin: bottom left;
+  animation: koi-card-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes koi-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .koi-card {
+    animation: none;
+  }
+}

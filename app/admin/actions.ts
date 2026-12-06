@@ -18,7 +18,7 @@ import {
   type Values,
 } from "@/lib/admin-forms";
 import { clientIp, logIn, logOut, requireAdmin } from "@/lib/auth";
-import { agentSettingsSchema, itemSchemas, profileSchema, type ItemType } from "@/lib/schemas";
+import { agentSettingsSchema, itemSchemas, pondSettingsSchema, profileSchema, type ItemType } from "@/lib/schemas";
 import { draftProject, DraftError } from "@/lib/drafter";
 import { GitHubError } from "@/lib/drafter/github";
 import {
@@ -250,4 +250,20 @@ export async function saveAgentAction(prev: FormState, form: FormData): Promise<
   await logActivity("Edited agent settings", `${parsed.data.enabled ? "on" : "off"}, ${parsed.data.model}`);
   updateTag(CONTENT_TAG);
   return { n: prev.n + 1, ok: true, message: "Agent settings saved.", values };
+}
+
+export type PondFormState = { n: number; ok?: boolean; message?: string };
+
+export async function savePondAction(prev: PondFormState, form: FormData): Promise<PondFormState> {
+  await requireAdmin();
+  let raw: unknown = null;
+  try {
+    raw = JSON.parse(String(form.get("settings") ?? "").slice(0, 4000));
+  } catch {}
+  const parsed = pondSettingsSchema.safeParse(raw);
+  if (!parsed.success) return { n: prev.n + 1, message: "Those settings could not be read. Reload the page and try again." };
+  await saveSetting("pond", parsed.data);
+  await logActivity("Edited koi pond", `${parsed.data.count} koi, ${parsed.data.colors} colours`);
+  updateTag(CONTENT_TAG);
+  return { n: prev.n + 1, ok: true, message: "Saved. Every visitor now starts with this pond." };
 }

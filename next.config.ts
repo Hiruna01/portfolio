@@ -31,6 +31,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // The koi pond's fish button lives in the bottom-left corner, so Next's development badge moves to the right.
+  devIndicators: { position: "bottom-right" },
   partialPrefetching: true,
   // The local development database ships its own WebAssembly files and must not be bundled.
   serverExternalPackages: ["@electric-sql/pglite"],

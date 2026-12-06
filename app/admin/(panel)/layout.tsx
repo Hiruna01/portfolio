@@ -15,6 +15,7 @@ const links = [
   { href: "/admin/content", label: "Content" },
   { href: "/admin/profile", label: "Profile" },
   { href: "/admin/agent", label: "Agent" },
+  { href: "/admin/pond", label: "Koi pond" },
 ];
 
 // This layout only draws the frame. It holds no private data: each page checks the session itself.
