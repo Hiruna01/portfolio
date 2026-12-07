@@ -1,33 +1,57 @@
 @import "tailwindcss";
 
-/* Colour tokens. Dark mode swaps the values, so components never need dark: variants. */
+/* Colour tokens. Dark mode swaps the values, so components never need dark: variants.
+   The neutral steps follow the reference design: page, raised card, recessed chip, hairline,
+   and four text strengths from faint (--dot, decoration only) to strong. One blue accent.
+   --soft is as light as small text on white can go and still read (4.5 to 1). */
 :root {
-  --bg: #fcfcfb;
-  --strong: #101113;
-  --text: #5b5f66;
-  --soft: #6a6e75;
-  --line: #d9dbde;
-  --dash: #c6c9ce;
-  --chip: #f1f2f3;
+  --bg: #ffffff;
   --raise: #ffffff;
+  --chip: #f6f6f7;
+  --hover: #f1f2f3;
+  --line: #eceef0;
+  --dash: #dfe1e5;
+  --dot: #bcbec4;
+  --soft: #73767d;
+  --text: #43464d;
+  --strong: #1a1b1f;
   --ok: #2e9e6b;
   --warn: #c98a1b;
-  --accent: #2a3bd1;
+  --accent: oklch(0.6 0.215 256);
   --koi: #1a42e2;
+  --globe-bg: var(--chip);
+  --globe-land: #7f838a;
+  --globe-sea: #d4d6da;
+  --shadow-raised: inset 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 16px -4px rgb(0 0 0 / 0.06);
+  --shadow-float: inset 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.04), 0 16px 40px -12px rgb(0 0 0 / 0.16);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Spacing steps are multiples of 8px. This one is the gap between every block of the home page. */
+  --gap: 4rem;
+  --move: 200ms;
+  --state: 120ms;
+  color-scheme: light;
 }
 [data-theme="dark"] {
-  --bg: #0e0f11;
-  --strong: #f2f3f4;
-  --text: #9a9ea6;
-  --soft: #858a92;
-  --line: #2b2e33;
-  --dash: #3a3e45;
-  --chip: #1a1c1f;
-  --raise: #16181b;
+  --bg: #121215;
+  --raise: #17171b;
+  --chip: #1c1c20;
+  --hover: #222227;
+  --line: #26262b;
+  --dash: #303036;
+  --dot: #5f5f67;
+  --soft: #8e8e97;
+  --text: #c2c2c9;
+  --strong: #eeeef0;
   --ok: #4cc38a;
   --warn: #d9a441;
-  --accent: #97a3ff;
+  --accent: oklch(0.72 0.17 256);
   --koi: #6f88ff;
+  --globe-land: #9a9aa2;
+  --globe-sea: #34343a;
+  --shadow-raised: inset 0 0 0 1px var(--line);
+  --shadow-float: inset 0 0 0 1px var(--dash), 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -37,13 +61,18 @@
   --color-soft: var(--soft);
   --color-line: var(--line);
   --color-dash: var(--dash);
+  --color-dot: var(--dot);
   --color-chip: var(--chip);
+  --color-hover: var(--hover);
   --color-raise: var(--raise);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  --font-hand: var(--font-caveat), "Bradley Hand", cursive;
+  --shadow-raised: var(--shadow-raised);
+  --shadow-float: var(--shadow-float);
 }
 
 html {
