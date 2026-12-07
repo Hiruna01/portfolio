@@ -445,3 +445,44 @@ body {
     animation: none;
   }
 }
+
+/* ---------- The page column ----------
+   One column, 640px wide, never closer than 20px (phones) to 32px (wide screens) to the edge.
+   Closed preview cards wait beside their links and can reach past a phone's edge, so the column
+   clips sideways overflow (clip, not hidden: no scroll container, so the identity still sticks). */
+.column {
+  width: min(100% - 2 * clamp(1.25rem, 4vw, 2rem), 40rem);
+  margin-inline: auto;
+}
+.site-root {
+  position: relative;
+  overflow-x: clip;
+}
+
+/* Metadata: counts, dates, the clock and tags share one mono face, whose digits are all one width.
+   In a layer, so a utility beside it (text-strong, hover:text-strong) still wins. */
+@layer components {
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    color: var(--soft);
+  }
+}
+
+/* ---------- Entrance: each line rises out of a faint blur, 25ms after the one above ----------
+   Fill backwards only: a filter or transform left in place would make the block the containing block
+   for fixed descendants (the pointer card, the say-hi arrow). */
+.arrive {
+  animation: arrive 0.6s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 25ms);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+    filter: blur(3px);
+  }
+}
