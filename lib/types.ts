@@ -61,18 +61,34 @@ export type Post = {
   hidden?: boolean;
 };
 
+/** Where I am, for the place card in the intro and the clock in the footer. */
+export type Place = { name: string; lat: number; lon: number; timeZone: string; city?: string };
+
+/** One line in the Experience section. */
+export type Job = { name: string; role: string; period: string; text: string; url?: string };
+
 export type Profile = {
   name: string;
-  /** Unused since the avatar was removed; older profiles may still carry them. */
+  /** The line under the name, for example "AI Engineer". */
+  role?: string;
+  /** Older profiles may still carry initials; they are no longer shown. */
   initials?: string;
   photo?: string;
   tagline: string;
+  /**
+   * Intro paragraphs. They may name a few things in braces, which the home page turns into cards:
+   * {location} for the place, {project:atlas} for a project, {ask:ask it anything} to open the chat.
+   */
   intro: string[];
   background: string;
   focus: string[];
   availability: string;
   email: string;
   links: { label: string; url: string }[];
+  location?: Place;
+  experience?: Job[];
+  /** Shown as the last line of the intro. The first one draws an arrow up to the contact links. */
+  hobbies?: string[];
 };
 
 /** One searchable thing on the site, as the agent and the chat UI see it. */

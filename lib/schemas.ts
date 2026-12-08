@@ -96,9 +96,40 @@ export const postSchema = z.object({
   hidden: z.boolean().optional(),
 });
 
+/** A time zone the browser knows, such as Asia/Colombo. */
+const timeZone = z
+  .string()
+  .trim()
+  .max(60)
+  .refine((v) => {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: v });
+      return true;
+    } catch {
+      return false;
+    }
+  }, "Use a time zone name such as Asia/Colombo");
+
+export const placeSchema = z.object({
+  name: text(60),
+  lat: z.number().min(-85).max(85),
+  lon: z.number().min(-180).max(180),
+  timeZone,
+  city: optionalText(60).optional(),
+});
+
+export const jobSchema = z.object({
+  name: text(60),
+  role: text(60),
+  period: text(30),
+  text: text(400),
+  url: link.optional(),
+});
+
 export const profileSchema = z.object({
   name: text(80),
-  /** Older profiles saved initials and a photo for an avatar that is no longer shown. Kept readable, never required. */
+  role: optionalText(60).optional(),
+  /** Older profiles saved initials for an avatar that is no longer shown. Kept readable, never required. */
   initials: optionalText(3).optional(),
   photo: link.optional(),
   tagline: text(120),
@@ -108,6 +139,9 @@ export const profileSchema = z.object({
   availability: text(240),
   email: z.email().max(160),
   links: z.array(z.object({ label: text(30), url: link })).max(8),
+  location: placeSchema.optional(),
+  experience: z.array(jobSchema).max(12).optional(),
+  hobbies: z.array(text(40)).max(5).optional(),
 });
 
 /** Models the admin may pick. Anything else is rejected, so a typo cannot break the agent. */
