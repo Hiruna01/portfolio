@@ -301,20 +301,65 @@ export function valuesToItem(type: ItemType, v: Values): unknown {
 
 export const profileFields: Field[] = [
   { name: "name", label: "Name", kind: "text" },
-  { name: "tagline", label: "Tagline", kind: "text" },
-  { name: "intro", label: "Intro", kind: "textarea", rows: 8, help: "Shown at the top of the About page. Leave a blank line between paragraphs." },
+  { name: "role", label: "Role", kind: "text", help: "The line under your name, for example AI Engineer." },
+  {
+    name: "photo",
+    label: "Photo",
+    kind: "image",
+    help: "A square photo works best. It is shown small, beside your name, and waves when clicked. PNG, JPEG or WebP, up to 4 MB.",
+  },
+  { name: "tagline", label: "Tagline", kind: "text", help: "Used in the page description and by the agent." },
+  {
+    name: "intro",
+    label: "Intro",
+    kind: "textarea",
+    rows: 8,
+    help: "Shown at the top of the home page. Leave a blank line between paragraphs. In braces you can name: {location} for the place card with the globe, {project:atlas} for a project's card, and {ask:any words} for a link that opens the chat.",
+  },
+  {
+    name: "hobbies",
+    label: "Hobbies",
+    kind: "textarea",
+    rows: 3,
+    help: "One per line, up to 5, in the order they're read: \"Outside of work, I enjoy …\" after the intro. Each plays something when pointed at. One about meeting people (or else the first) draws an arrow up to your contact links with \"say hi!\"; hiking plants a flag on a hill; cricket bowls a ball; others hop.",
+  },
+  { name: "location", label: "Location", kind: "text", help: "Shown in the intro and the footer, for example Sri Lanka." },
+  { name: "city", label: "City", kind: "text", help: "Optional. Labelled on the globe when someone zooms in far enough." },
+  { name: "coords", label: "Coordinates", kind: "text", help: "Latitude, longitude, for example 7.87, 80.77. The globe's pin." },
+  { name: "timeZone", label: "Time zone", kind: "text", help: "For the footer clock, for example Asia/Colombo." },
+  {
+    name: "experience",
+    label: "Experience",
+    kind: "textarea",
+    rows: 6,
+    help: "One per line as: Name | Role | Period | Description | Link (the link is optional). Newest first.",
+  },
   { name: "background", label: "Background for the agent", kind: "textarea", rows: 4, help: "The agent uses this when someone asks who you are." },
-  { name: "focus", label: "What I can help with", kind: "textarea", rows: 4, help: "One per line." },
+  { name: "focus", label: "What I can help with", kind: "textarea", rows: 4, help: "One per line. Read by the agent." },
   { name: "availability", label: "Availability", kind: "text" },
   { name: "email", label: "Email", kind: "text" },
-  { name: "links", label: "Social links", kind: "textarea", rows: 4, help: "One per line as: Label | https://address. GitHub, LinkedIn and X get their logos." },
+  {
+    name: "links",
+    label: "Social links",
+    kind: "textarea",
+    rows: 4,
+    help: "One per line as: Label | https://address. GitHub, LinkedIn and X get their logos, in the header's contact icons.",
+  },
 ];
 
 export function profileToValues(p: Profile): Values {
   return {
     name: p.name,
+    role: p.role ?? "",
+    photo: p.photo ?? "",
     tagline: p.tagline,
     intro: p.intro.join("\n\n"),
+    hobbies: (p.hobbies ?? []).join("\n"),
+    location: p.location?.name ?? "",
+    city: p.location?.city ?? "",
+    coords: p.location ? `${p.location.lat}, ${p.location.lon}` : "",
+    timeZone: p.location?.timeZone ?? "",
+    experience: (p.experience ?? []).map((j) => [j.name, j.role, j.period, j.text, j.url ?? ""].join(" | ").replace(/ \| $/, "")).join("\n"),
     background: p.background,
     focus: p.focus.join("\n"),
     availability: p.availability,
@@ -325,10 +370,22 @@ export function profileToValues(p: Profile): Values {
 
 export function valuesToProfile(v: Values): unknown {
   const s = (name: string) => String(v[name] ?? "").trim();
+  const [lat, lon] = s("coords").split(",").map((n) => Number(n.trim()));
+  const place = s("location")
+    ? { name: s("location"), lat, lon, timeZone: s("timeZone"), ...(s("city") ? { city: s("city") } : {}) }
+    : undefined;
   return {
     name: s("name"),
+    role: s("role") || undefined,
+    photo: s("photo") || undefined,
     tagline: s("tagline"),
     intro: s("intro").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
+    hobbies: lines(s("hobbies")),
+    location: place,
+    experience: lines(s("experience")).map((line) => {
+      const [name, role, period, text, url] = line.split("|").map((part) => part.trim());
+      return { name, role, period, text, ...(url ? { url } : {}) };
+    }),
     background: s("background"),
     focus: lines(s("focus")),
     availability: s("availability"),

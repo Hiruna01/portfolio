@@ -230,6 +230,13 @@ export async function saveProfileAction(prev: FormState, form: FormData): Promis
   const values = readValues(profileFields, form);
   const fail = (errors: string[]): FormState => ({ n: prev.n + 1, errors, values });
 
+  try {
+    await applyUpload(form, values, "photo");
+  } catch (err) {
+    if (err instanceof UploadError) return fail([err.message]);
+    throw err;
+  }
+
   const parsed = profileSchema.safeParse(valuesToProfile(values));
   if (!parsed.success) return fail(problems(parsed.error, Object.fromEntries(profileFields.map((f) => [f.name, f.label]))));
 
