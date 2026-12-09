@@ -1,6 +1,7 @@
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 import { articleItem, postItem, postWhere, projectItem } from "../content";
+import { plainIntro, withDefaults } from "../profile";
 import { getArticles, getPosts, getProfile, getProjects, searchContent } from "../store";
 import type { Article, ChatEvent, Item } from "../types";
 
@@ -125,13 +126,24 @@ export function createTools(run: ToolRun) {
 
   const getProfileTool = tool(
     async () => {
-      const profile = await getProfile();
+      const [saved, projects] = await Promise.all([getProfile(), getProjects()]);
+      const profile = withDefaults(saved);
       step("read my profile");
-      return json({ name: profile.name, tagline: profile.tagline, background: profile.background, focus_areas: profile.focus });
+      return json({
+        name: profile.name,
+        role: profile.role,
+        tagline: profile.tagline,
+        based_in: profile.location.name,
+        intro: plainIntro(profile, projects),
+        background: profile.background,
+        focus_areas: profile.focus,
+        experience: profile.experience.map((j) => ({ name: j.name, role: j.role, period: j.period, description: j.text })),
+        hobbies: profile.hobbies,
+      });
     },
     {
       name: "get_profile",
-      description: "Read who I am: my background and the kinds of work I focus on. Use it for questions about me rather than a specific project.",
+      description: "Read who I am: where I am based, my background, my experience (roles and periods), the kinds of work I focus on, and my hobbies. Use it for questions about me rather than a specific project.",
       schema: z.object({}),
     },
   );
