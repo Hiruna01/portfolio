@@ -6,6 +6,18 @@ import { z } from "zod";
 const text = (max: number) => z.string().trim().min(1).max(max);
 const optionalText = (max: number) => z.string().trim().max(max);
 
+/**
+ * Titles pasted from LinkedIn and the like can carry "bold" made of mathematical letters, and emoji.
+ * Both ignore the site's type, and screen readers spell the letters out, so they become plain words.
+ */
+export const plainTitle = (value: string) =>
+  value
+    .replace(/[\u{1D400}-\u{1D7FF}]/gu, (letter) => letter.normalize("NFKC"))
+    .replace(/(?![©®™])\p{Extended_Pictographic}|[\u{FE0F}\u{200D}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+const title = (max: number) => text(max).transform(plainTitle).pipe(text(max));
+
 /** Links may point at a site page ("/x"), an anchor ("#"), or an http(s) address. Nothing else. */
 const link = z
   .string()
@@ -65,7 +77,7 @@ export const projectSchema = z.object({
 
 export const articleSchema = z.object({
   id: slug,
-  title: text(140),
+  title: title(140),
   date: text(30),
   readingTime: text(20),
   summary: text(400),
@@ -79,7 +91,7 @@ export const articleSchema = z.object({
 export const postSchema = z.object({
   id: slug,
   kind: text(30),
-  title: text(140),
+  title: title(140),
   /** Where it was published, for example YouTube. Picks the icon and the thumbnail tint. */
   platform: optionalText(30).optional(),
   date: optionalText(30).optional(),
