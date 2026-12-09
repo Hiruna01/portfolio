@@ -41,6 +41,8 @@ export type Article = {
   summary: string;
   url: string;
   tags: string[];
+  /** Still being written: listed as "Soon", without a link, and kept away from the agent. */
+  draft?: boolean;
   featured?: boolean;
   hidden?: boolean;
 };

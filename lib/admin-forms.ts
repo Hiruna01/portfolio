@@ -135,7 +135,12 @@ const FIELDS: Record<ItemType, Field[]> = {
     { name: "summary", label: "Summary", kind: "textarea", rows: 3, help: "Shown under the title and read by the agent." },
     { name: "url", label: "Link", kind: "text", help: "Where the article lives." },
     tagsField,
-    featuredField,
+    {
+      name: "draft",
+      label: "Still being written",
+      kind: "checkbox",
+      help: "Listed on the home page as Soon, without a link. The agent does not see it.",
+    },
     hiddenField,
   ],
   content: [
@@ -175,7 +180,7 @@ export const itemFields = (type: ItemType) => FIELDS[type];
 
 const BLANK: Record<ItemType, Values> = {
   project: { status: "completed", preview_kind: "trace", window: "dark", backdrop: "sea", featured: false, hidden: false },
-  article: { featured: false, hidden: false },
+  article: { draft: false, hidden: false },
   content: { featured: false, hidden: false },
 };
 
@@ -183,7 +188,7 @@ export function itemToValues(type: ItemType, item: unknown | null): Values {
   if (!item) return { ...BLANK[type] };
   if (type === "article") {
     const a = item as Article;
-    return { ...a, tags: a.tags.join(", "), featured: Boolean(a.featured), hidden: Boolean(a.hidden) };
+    return { ...a, tags: a.tags.join(", "), draft: Boolean(a.draft), featured: Boolean(a.featured), hidden: Boolean(a.hidden) };
   }
   if (type === "content") {
     const c = item as Post;
@@ -243,7 +248,7 @@ export function readValues(fields: Field[], form: FormData): Values {
 export function valuesToItem(type: ItemType, v: Values): unknown {
   const s = (name: string) => String(v[name] ?? "").trim();
   const base = { id: s("id"), title: s("title"), tags: csv(s("tags")), featured: v.featured === true, hidden: v.hidden === true };
-  if (type === "article") return { ...base, date: s("date"), readingTime: s("readingTime"), summary: s("summary"), url: s("url") };
+  if (type === "article") return { ...base, date: s("date"), readingTime: s("readingTime"), summary: s("summary"), url: s("url"), draft: v.draft === true };
   if (type === "content") {
     const optional = (name: string) => s(name) || undefined;
     return {

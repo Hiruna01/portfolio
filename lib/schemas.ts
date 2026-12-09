@@ -83,6 +83,8 @@ export const articleSchema = z.object({
   summary: text(400),
   url: link,
   tags,
+  /** Still being written: listed as "Soon", without a link, and kept away from the agent. */
+  draft: z.boolean().optional(),
   featured: z.boolean().optional(),
   /** Kept off the public site and away from the agent; still listed in the admin. */
   hidden: z.boolean().optional(),
