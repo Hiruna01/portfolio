@@ -144,7 +144,7 @@ export async function searchContent(text: string, limit = 5): Promise<Item[]> {
   // The words are reduced to letters and digits above, so joining them with "|" is a safe OR query.
   const rows = await query<{ type: ItemType; data: unknown }>(
     `SELECT type, data FROM items
-     WHERE ${document} @@ to_tsquery('english', $1) AND coalesce(data->>'hidden', 'false') <> 'true'
+     WHERE ${document} @@ to_tsquery('english', $1) AND coalesce(data->>'hidden', 'false') <> 'true' AND coalesce(data->>'draft', 'false') <> 'true'
      ORDER BY ts_rank(${document}, to_tsquery('english', $1)) DESC, position
      LIMIT $2`,
     [words.join(" | "), limit],

@@ -157,7 +157,7 @@ export async function runDemo(history: ChatMessage[], { profile, settings }: Con
       const wanted = (type: Item["type"]) => new Set(hits.filter((h) => h.type === type).map((h) => h.id));
       const [projects, articles, posts] = await Promise.all([getProjects(), getArticles(), getPosts()]);
       const shownProjects = projects.filter((p) => wanted("project").has(p.id)).slice(0, 2);
-      const shownArticles = articles.filter((a) => wanted("article").has(a.id));
+      const shownArticles = articles.filter((a) => !a.draft && wanted("article").has(a.id));
       const shownPosts = posts.filter((c) => wanted("content").has(c.id));
       for (const item of [...shownProjects.map(projectItem), ...shownArticles.map(articleItem), ...shownPosts.map(postItem)]) {
         send({ t: "step", label: `read ${item.kind}: ${item.title}` });
