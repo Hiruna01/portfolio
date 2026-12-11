@@ -488,6 +488,146 @@ body {
 }
 
 
+/* ---------- Preview cards (intro links and the footer clock) ----------
+   A card opens under its link after a short pause on hover, or at once on keyboard focus or a tap,
+   rising 4px out of a faint blur from its top-left corner, and closes quickly. Its top padding
+   bridges the gap, so the pointer can travel onto it. --preview-shift keeps it inside the window. */
+.preview {
+  position: relative;
+}
+.preview-card {
+  position: absolute;
+  top: 100%;
+  left: calc(-0.5rem + var(--preview-shift, 0px));
+  z-index: 35;
+  display: block;
+  padding-top: 0.5rem;
+  opacity: 0;
+  translate: 0 4px;
+  scale: 0.98;
+  filter: blur(2px);
+  transform-origin: top left;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 120ms var(--ease-out),
+    translate 120ms var(--ease-out),
+    scale 120ms var(--ease-out),
+    filter 120ms var(--ease-out),
+    visibility 0s linear 120ms;
+}
+.preview:focus-within .preview-card,
+.preview[data-open] .preview-card {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  filter: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity var(--move) var(--ease-out),
+    translate var(--move) var(--ease-out),
+    scale var(--move) var(--ease-out),
+    filter var(--move) var(--ease-out),
+    visibility 0s;
+}
+@media (hover: hover) {
+  .preview:hover .preview-card {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    filter: none;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity var(--move) var(--ease-out) 180ms,
+      translate var(--move) var(--ease-out) 180ms,
+      scale var(--move) var(--ease-out) 180ms,
+      filter var(--move) var(--ease-out) 180ms,
+      visibility 0s linear 180ms;
+  }
+}
+.preview-up .preview-card {
+  top: auto;
+  bottom: 100%;
+  padding-top: 0;
+  padding-bottom: 0.5rem;
+  transform-origin: bottom left;
+}
+.card {
+  display: block;
+  width: 18rem;
+  max-width: calc(100vw - 2.5rem);
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--raise);
+  box-shadow: var(--shadow-float);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--soft);
+  white-space: normal;
+  text-align: left;
+}
+.card-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 12px;
+  outline: 1px solid color-mix(in srgb, var(--strong) 7%, transparent);
+  outline-offset: -1px;
+}
+/* The project still: it dims a touch under the pointer and an arrow rises into its centre. */
+.card-open {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.card-open > span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--strong);
+  background: color-mix(in srgb, var(--raise) 85%, transparent);
+  box-shadow: var(--shadow-raised);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  scale: 0.85;
+  filter: blur(2px);
+  transition: opacity var(--move) var(--ease-out), scale var(--move) var(--ease-out), filter var(--move) var(--ease-out);
+}
+.card-link:hover .card-open > span,
+.card-link:focus-visible .card-open > span {
+  opacity: 1;
+  scale: 1;
+  filter: none;
+}
+.card-link .card-media > :first-child {
+  transition: filter var(--move) var(--ease-out);
+}
+.card-link:hover .card-media > :first-child {
+  filter: brightness(0.94);
+}
+.dotted {
+  color: var(--strong);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--dot);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--state) var(--ease-out);
+}
+.dotted:hover,
+.preview[data-open] .dotted {
+  text-decoration-color: var(--soft);
+}
+
+
 /* ---------- The globe (components/globe/globe.tsx) ---------- */
 .globe {
   position: relative;
