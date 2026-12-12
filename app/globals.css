@@ -873,6 +873,35 @@ body {
 }
 
 
+/* "Soon" on a draft: quiet words where the date would be. Knock on it and hard hats fall. */
+.soon {
+  flex: none;
+  padding: 4px 0;
+  font: 400 12.5px/1 var(--font-mono);
+  letter-spacing: -0.01em;
+  color: var(--soft);
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--state) var(--ease-out);
+}
+.soon:hover {
+  color: var(--text);
+}
+.hat {
+  position: fixed;
+  top: -40px;
+  z-index: 80;
+  pointer-events: none;
+  animation: hat-fall var(--d) cubic-bezier(0.4, 0, 0.8, 0.6) forwards;
+}
+@keyframes hat-fall {
+  to {
+    translate: var(--dx) calc(100vh + 80px);
+    rotate: var(--r);
+  }
+}
+
+
 /* ---------- The card that follows the pointer over Projects and Videos ---------- */
 .pointer-card {
   position: fixed;
