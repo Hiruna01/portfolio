@@ -60,6 +60,8 @@ export const projectSchema = z.object({
   date: text(30),
   status: z.enum(["completed", "in-progress"]),
   category: text(40),
+  /** The few words beside the title on the home page, short enough to fit without being cut off. */
+  tagline: optionalText(60).optional(),
   description: text(240),
   details: optionalText(6000),
   /** Pictures and videos shown on the project's page, in order. */
@@ -68,6 +70,8 @@ export const projectSchema = z.object({
   tags,
   links: z.object({ live: link.optional(), github: link.optional() }),
   preview: previewSchema,
+  /** The small square icon beside the title. Without one, the title's first letter is shown. */
+  icon: link.refine((v) => v !== "#", "Give the image's address").optional(),
   window: z.enum(["dark", "light"]),
   backdrop: z.enum(["sea", "cloud", "moss", "plum", "ember", "dusk"]),
   featured: z.boolean().optional(),

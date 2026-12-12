@@ -17,6 +17,8 @@ export type Project = {
   date: string;
   status: "completed" | "in-progress";
   category: string;
+  /** The few words beside the title on the home page. The description is for the hover card. */
+  tagline?: string;
   description: string;
   /** The full write-up, in limited Markdown. Shown on the project's own page and read by the agent; not shown on cards. */
   details: string;
@@ -28,6 +30,8 @@ export type Project = {
   preview: Preview;
   /** Window style for animated previews. Ignored for image previews. */
   window: "dark" | "light";
+  /** The small square icon beside the title: an upload, or a file in public/icons. */
+  icon?: string;
   backdrop: Backdrop;
   featured?: boolean;
   hidden?: boolean;
