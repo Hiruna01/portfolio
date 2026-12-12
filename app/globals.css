@@ -684,6 +684,138 @@ body {
 }
 
 
+/* ---------- Sections and rows ---------- */
+.section {
+  margin-top: var(--gap);
+  scroll-margin-top: 88px;
+}
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 13px;
+  color: var(--soft);
+}
+/* The rows' own 8px of padding is taken back at the end, so the gap below is measured from the words. */
+.rows,
+.jobs {
+  margin-bottom: -0.5rem;
+}
+.rows {
+  position: relative;
+  isolation: isolate;
+}
+/* The sliding highlight behind the row under the pointer (components/home/hover-list.tsx). */
+.row-highlight {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 0;
+  height: 0;
+  z-index: -1;
+  border-radius: 10px;
+  background: var(--hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: top 220ms var(--ease-out), height 220ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 0;
+  border-radius: 10px;
+  transition: background-color 1.2s ease;
+}
+.row[data-lit] {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  transition: background-color 200ms;
+}
+.row-name {
+  flex: none;
+  color: var(--strong);
+  font-weight: 500;
+}
+/* An article's or a talk's title: a sentence, so regular weight, and it wraps rather than being cut. */
+.row-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--strong);
+}
+@media (max-width: 640px) {
+  .row-title {
+    flex: 1 1 auto;
+  }
+}
+.row-desc {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.row-meta {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--state) var(--ease-out);
+}
+.row[data-on] .row-meta {
+  color: var(--text);
+}
+.leader {
+  flex: 1 1 40px;
+  min-width: 24px;
+  height: 1px;
+  align-self: center;
+  margin-top: 3px;
+  background: linear-gradient(to right, var(--dot) 1.5px, transparent 1.5px) 0 0 / 4px 1px repeat-x;
+  opacity: 0.8;
+}
+.row-end {
+  flex: none;
+  width: 0;
+  margin-left: -8px;
+  display: flex;
+  justify-content: flex-end;
+  transition: width 300ms var(--ease-out), margin 300ms var(--ease-out);
+}
+.row-end svg {
+  width: 13px;
+  height: 13px;
+  color: var(--strong);
+  opacity: 0;
+  filter: blur(2px);
+  translate: -6px 0;
+  transition: opacity var(--move) var(--ease-out), filter var(--move) var(--ease-out), translate 300ms var(--ease-out);
+}
+.row-end[data-out] svg {
+  translate: -4px 4px;
+}
+.row[data-on] .row-end,
+.row:focus-visible .row-end {
+  width: 14px;
+  margin-left: 0;
+}
+.row[data-on] .row-end svg,
+.row:focus-visible .row-end svg {
+  opacity: 1;
+  filter: none;
+  translate: 0 0;
+}
+.badge {
+  flex: none;
+  font: 400 12.5px/1 var(--font-mono);
+  letter-spacing: -0.01em;
+  color: var(--soft);
+}
+
 .mark {
   flex: none;
   display: inline-grid;
