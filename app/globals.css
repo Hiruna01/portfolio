@@ -873,6 +873,54 @@ body {
 }
 
 
+/* ---------- The card that follows the pointer over Projects and Videos ---------- */
+.pointer-card {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 35;
+  width: 20rem;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--raise);
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.96;
+  filter: blur(2px);
+  transform-origin: top left;
+  transition: opacity 160ms ease, scale var(--move) var(--ease-out), filter var(--move) var(--ease-out);
+}
+.pointer-card[data-open] {
+  opacity: 1;
+  scale: 1;
+  filter: none;
+}
+html[data-slow] .pointer-card {
+  transition-duration: 0.8s, 1s, 1s;
+}
+.pointer-card-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.pointer-card-media > * {
+  position: absolute;
+  inset: 0;
+  transition: opacity 250ms;
+}
+html[data-slow] .pointer-card-media > * {
+  transition-duration: 1.4s;
+}
+@media (hover: none) {
+  .pointer-card,
+  .row-highlight {
+    display: none;
+  }
+}
+
+
 /* ---------- Footer clock: digits roll like a counter ----------
    Every piece (place, moon, digits, colons, zone) is a 20px line centred on the same axis: a digit is
    a clipped 20px window onto a reel of 0 to 9, and a clipped box would otherwise sit on its bottom
