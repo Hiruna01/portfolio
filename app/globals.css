@@ -545,6 +545,99 @@ body {
   -webkit-user-drag: none;
 }
 
+/* Clicking the photo (or typing "hello"): it rocks, and a hand waves from its corner. */
+html[data-hello] .photo img {
+  animation: wave 1.2s var(--ease-out);
+}
+.photo::after {
+  content: "\1F44B";
+  position: absolute;
+  right: -0.9rem;
+  top: -0.6rem;
+  font-size: 1rem;
+  line-height: 1;
+  transform: scaleX(-1);
+  transform-origin: 30% 90%;
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-hello] .photo::after {
+  animation: wave-hand 1.6s var(--ease-out) both;
+}
+@keyframes wave {
+  15%,
+  45% {
+    rotate: -10deg;
+  }
+  30%,
+  60% {
+    rotate: 10deg;
+  }
+}
+@keyframes wave-hand {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+  15% {
+    opacity: 1;
+    scale: 1;
+  }
+  25%,
+  55% {
+    rotate: 18deg;
+  }
+  40%,
+  70% {
+    rotate: -6deg;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* Waved at too often: a rate-limit notice, as an API would send. */
+.rate-limit {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 10px);
+  z-index: 2;
+  white-space: nowrap;
+  font: 500 11.5px/1 var(--font-mono);
+  color: #b4361f;
+  background: #fff1ee;
+  box-shadow: inset 0 0 0 1px #f6cfc6;
+  padding: 6px 8px;
+  border-radius: 8px;
+  animation: note-in var(--move) var(--ease-out) both;
+  pointer-events: none;
+}
+[data-theme="dark"] .rate-limit {
+  color: #ffab99;
+  background: #2a1714;
+  box-shadow: inset 0 0 0 1px #4a2620;
+}
+.contact-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--soft);
+  transition: color var(--state) var(--ease-out), background-color var(--state) var(--ease-out);
+}
+.contact-icon:hover {
+  color: var(--strong);
+  background: var(--hover);
+}
+@media (max-width: 640px) {
+  .contact-icon {
+    width: 29px;
+  }
+}
+
 /* ---------- Preview cards (intro links and the footer clock) ----------
    A card opens under its link after a short pause on hover, or at once on keyboard focus or a tap,
    rising 4px out of a faint blur from its top-left corner, and closes quickly. Its top padding
