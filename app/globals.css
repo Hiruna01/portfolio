@@ -488,6 +488,63 @@ body {
 }
 
 
+/* ---------- Identity (components/home/identity.tsx) ----------
+   My photo, name and role at the top of the page, and the contact icons at the right. It is sticky:
+   as the page scrolls it shrinks into a slim header over a soft blur (driven by the scroll itself). */
+.identity {
+  position: sticky;
+  top: 29px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 42px;
+}
+@media (max-width: 640px) {
+  .identity {
+    top: 15px;
+  }
+}
+.identity-avatar,
+.identity-name {
+  transform-origin: left center;
+  will-change: scale, translate;
+}
+.identity-avatar {
+  touch-action: manipulation;
+}
+.identity-name {
+  letter-spacing: -0.025em;
+}
+.header-blur {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 104px;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(var(--bg) 62%, color-mix(in srgb, var(--bg) 0%, transparent));
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(black 62%, transparent);
+  mask-image: linear-gradient(black 62%, transparent);
+}
+.photo {
+  position: relative;
+  display: block;
+  border-radius: 28%;
+}
+.photo img {
+  display: block;
+  border-radius: 28%;
+  transform-origin: 50% 90%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  outline: 1px solid color-mix(in srgb, var(--strong) 8%, transparent);
+  outline-offset: -1px;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 /* ---------- Preview cards (intro links and the footer clock) ----------
    A card opens under its link after a short pause on hover, or at once on keyboard focus or a tap,
    rising 4px out of a faint blur from its top-left corner, and closes quickly. Its top padding
