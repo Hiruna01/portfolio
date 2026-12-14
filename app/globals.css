@@ -969,6 +969,54 @@ html[data-hello] .photo::after {
 }
 
 
+/* ---------- Hobbies (components/home/hobbies.tsx) ---------- */
+.hobby {
+  cursor: default;
+  color: var(--strong);
+  white-space: nowrap;
+  border-radius: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.hobby,
+.hobby-letter {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--dot);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--state) var(--ease-out);
+}
+.hobby:hover,
+.hobby[data-on],
+.hobby:hover .hobby-letter,
+.hobby[data-on] .hobby-letter {
+  text-decoration-color: var(--soft);
+}
+.hobby-letters {
+  position: relative;
+  display: inline-block;
+}
+.hobby-letter {
+  display: inline-block;
+  white-space: pre;
+  transition:
+    translate 360ms var(--ease-out),
+    rotate 360ms var(--ease-out),
+    text-decoration-color var(--state) var(--ease-out);
+  transition-delay: calc((var(--n) - 1 - var(--i)) * 18ms);
+}
+
+/* Anything else: the letters hop one after another. */
+.hobby[data-kind="hop"][data-on] .hobby-letter {
+  animation: hobby-hop 520ms var(--ease-out) calc(var(--i) * 55ms) both;
+}
+@keyframes hobby-hop {
+  40% {
+    translate: 0 -3px;
+  }
+}
+
+
 /* ---------- Sections and rows ---------- */
 .section {
   margin-top: var(--gap);
