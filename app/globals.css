@@ -1113,6 +1113,62 @@ html[data-hello] .photo::after {
 }
 
 
+/* "say hi!": a hand-drawn arrow from the words up to the contact links, drawing itself from tail to
+   head, then the words writing themselves out beside it. */
+.say-hi {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 60;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--accent);
+  animation: fade-in 160ms var(--ease-out) both;
+}
+.say-hi[data-leaving] {
+  animation: say-hi-out 260ms var(--ease-out) both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes say-hi-out {
+  to {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+.say-hi-line,
+.say-hi-head {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.say-hi-line {
+  animation: draw 720ms var(--ease-in-out) 60ms forwards;
+}
+.say-hi-head {
+  animation: draw 180ms var(--ease-out) 760ms forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.say-hi-text {
+  fill: currentColor;
+  font: 600 23px var(--font-hand);
+  clip-path: inset(-20% 100% -20% 0);
+  animation: write 560ms steps(14, end) 880ms forwards;
+}
+
+
 /* ---------- Sections and rows ---------- */
 .section {
   margin-top: var(--gap);
