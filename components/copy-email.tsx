@@ -2,7 +2,6 @@
 
 import { Check, Copy, Mail } from "lucide-react";
 import { useState } from "react";
-import { DecryptedText } from "@/components/ui/decrypted-text";
 
 export function CopyEmail({ email }: { email: string }) {
   const [copied, setCopied] = useState(false);
@@ -17,18 +16,9 @@ export function CopyEmail({ email }: { email: string }) {
 
   return (
     <span className="inline-flex items-center gap-1.5">
-      <a href={`mailto:${email}`} className="inline-flex items-center gap-2 font-medium text-strong underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
+      <a href={`mailto:${email}`} className="inline-flex items-center gap-2 font-medium text-strong underline decoration-dot decoration-dotted underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
         <Mail className="size-4 text-soft" aria-hidden="true" strokeWidth={1.5} />
-        {/* Decodes letter by letter when it scrolls into view, and again on hover. */}
-        <DecryptedText
-          text={email}
-          animateOn="inViewHover"
-          sequential
-          revealDirection="start"
-          speed={35}
-          characters="abcdefghijklmnopqrstuvwxyz0123456789@._-"
-          scrambleColor="var(--soft)"
-        />
+        {email}
       </a>
       <button
         type="button"
