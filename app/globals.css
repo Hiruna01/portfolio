@@ -1480,6 +1480,44 @@ html[data-slow] .pointer-card-media > * {
 }
 
 
+/* ---------- Chat widget (components/chat-widget.tsx) ---------- */
+/* The launcher: the orb face, the words and the shortcut. On hover it lifts a pixel, picks up a soft
+   glow in the accent, and the face leans in a little. */
+.chat-launcher {
+  box-shadow: var(--shadow-float);
+  transition:
+    translate 240ms var(--ease-out),
+    scale 200ms var(--ease-out),
+    opacity 200ms ease,
+    box-shadow 240ms ease;
+}
+.chat-launcher:hover,
+.chat-launcher[data-peek] {
+  translate: 0 -1px;
+  box-shadow:
+    var(--shadow-float),
+    0 10px 28px -10px color-mix(in oklch, var(--accent) 55%, transparent);
+}
+.chat-launcher:active {
+  scale: 0.97;
+}
+.chat-orb {
+  transition: scale 320ms var(--ease-out);
+}
+.chat-launcher:hover .chat-orb,
+.chat-launcher[data-peek] .chat-orb {
+  scale: 1.06;
+}
+/* Woken from the page: a little hop, so the eye goes from the words to the corner. */
+.chat-launcher[data-peek] {
+  animation: launcher-hop 520ms cubic-bezier(0.3, 1.4, 0.5, 1) 120ms;
+}
+@keyframes launcher-hop {
+  40% {
+    translate: 0 -5px;
+  }
+}
+
 /* The face's speech bubble is made for a larger face; at launcher size it stays hidden. */
 .chat-orb .sui-agent-orb-cue {
   display: none;
