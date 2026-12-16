@@ -6,18 +6,18 @@ import { postWhere } from "@/lib/content";
 import { GitHubIcon, PlatformIcon, SocialIcon } from "./icons";
 import { ProjectPreview } from "./project-preview";
 
-// What the agent shows under an answer. The browse pages use large cards; in a conversation those
-// are too heavy, so everything here is one compact list in a single outlined box. Every row uses
+// What the agent shows under an answer, in the chat widget. Large cards are
+// too heavy there, so everything here is one compact list in a single outlined box. Every row uses
 // the same three columns (lead, body, trailing detail), so projects, articles and content line up.
 
 // Tools can finish in any order, so results are always laid out in this one.
 const ORDER = ["projects", "articles", "content", "contact"];
 
-const ROW = "relative grid grid-cols-[76px_minmax(0,1fr)] gap-x-3.5 px-3.5 py-3 transition-colors sm:grid-cols-[96px_minmax(0,1fr)_auto]";
+const ROW = "relative grid grid-cols-[76px_minmax(0,1fr)] gap-x-3.5 px-3.5 py-3 transition-colors @md:grid-cols-[96px_minmax(0,1fr)_auto]";
 const LEAD = "pt-0.5 font-mono text-[11.5px] leading-5 text-soft";
 const TITLE = "text-[14.5px] font-medium leading-5 text-strong";
 const SUMMARY = "mt-0.5 line-clamp-2 text-[13px] leading-[1.45]";
-const TRAIL = "hidden pt-0.5 text-right font-mono text-[11.5px] leading-5 text-soft sm:block";
+const TRAIL = "hidden pt-0.5 text-right font-mono text-[11.5px] leading-5 text-soft @md:block";
 /** Makes the whole row clickable from one link, while other links in the row stay usable. */
 const COVER = "after:absolute after:inset-0 after:content-[''] hover:underline hover:underline-offset-4";
 
@@ -26,7 +26,8 @@ export function ChatResults({ blocks }: { blocks: UiBlock[] }) {
   const sorted = [...blocks].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
 
   return (
-    <ul className="divide-y divide-dashed divide-dash overflow-hidden rounded-[14px] border border-dashed border-dash bg-bg/80 backdrop-blur-sm">
+    <div className="@container">
+    <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-raise">
       {sorted.flatMap((block, b) => {
         if (block.kind === "projects") return block.items.map((project) => <ProjectRow key={`${b}-${project.id}`} project={project} />);
 
@@ -71,7 +72,7 @@ export function ChatResults({ blocks }: { blocks: UiBlock[] }) {
         return [
           <li key={`${b}-contact`} className={ROW}>
             <span className={LEAD}>contact</span>
-            <div className="min-w-0 sm:col-span-2">
+            <div className="min-w-0 @md:col-span-2">
               <CopyEmail email={block.email} />
               <p className="mt-1 text-[13px] leading-[1.45]">{block.availability}</p>
               {block.links.length > 0 && (
@@ -96,6 +97,7 @@ export function ChatResults({ blocks }: { blocks: UiBlock[] }) {
         ];
       })}
     </ul>
+    </div>
   );
 }
 
@@ -104,8 +106,8 @@ function ProjectRow({ project }: { project: Project }) {
   return (
     <li className={`${ROW} hover:bg-chip/60`}>
       {/* The card's live preview, drawn at full size and scaled down so it stays crisp. */}
-      <div className="h-[49px] w-[76px] overflow-hidden rounded-md sm:h-[62px] sm:w-[96px]" aria-hidden="true">
-        <div className="w-[304px] origin-top-left scale-[0.25] sm:scale-[0.316]">
+      <div className="h-[43px] w-[76px] overflow-hidden rounded-md @md:h-[54px] @md:w-[96px]" aria-hidden="true">
+        <div className="w-[304px] origin-top-left scale-[0.25] @md:scale-[0.316]">
           <ProjectPreview project={project} className="" />
         </div>
       </div>
@@ -116,16 +118,16 @@ function ProjectRow({ project }: { project: Project }) {
             {project.title}
           </Link>
           {done ? (
-            <CircleCheck className="size-3.5 shrink-0 text-ok" strokeWidth={1.75} aria-label="Completed" />
+            <CircleCheck className="size-3.5 shrink-0 text-soft" strokeWidth={1.75} aria-label="Completed" />
           ) : (
-            <Clock className="size-3.5 shrink-0 text-warn" strokeWidth={1.75} aria-label="In progress" />
+            <Clock className="size-3.5 shrink-0 text-soft" strokeWidth={1.75} aria-label="In progress" />
           )}
         </div>
         <p className={SUMMARY}>{project.description}</p>
         <p className="mt-1 truncate font-mono text-[11.5px] text-soft">{project.stack.join(", ")}</p>
       </div>
 
-      <div className="hidden flex-col items-end justify-between sm:flex">
+      <div className="hidden flex-col items-end justify-between @md:flex">
         <span className="pt-0.5 font-mono text-[11.5px] leading-5 text-soft">{project.date}</span>
         <div className="relative z-10 flex items-center gap-0.5 text-soft">
           {project.links.live && (
