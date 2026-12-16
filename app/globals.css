@@ -1478,3 +1478,36 @@ html[data-slow] .pointer-card-media > * {
   box-shadow: inset 0 0 0 1.2px currentColor;
   background: linear-gradient(to top, var(--accent) calc(var(--done, 0) * 100%), transparent 0);
 }
+
+
+/* The face's speech bubble is made for a larger face; at launcher size it stays hidden. */
+.chat-orb .sui-agent-orb-cue {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-launcher,
+  .chat-orb {
+    transition: opacity 200ms ease;
+  }
+  .chat-launcher:hover,
+  .chat-launcher[data-peek],
+  .chat-launcher:hover .chat-orb,
+  .chat-launcher[data-peek] .chat-orb {
+    translate: none;
+    scale: none;
+    animation: none;
+  }
+}
+.chat-panel {
+  transform-origin: bottom right;
+  transition: opacity 180ms ease, transform 240ms var(--ease-out), visibility 0s linear 240ms;
+}
+.chat-panel:not([data-open]) {
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  pointer-events: none;
+  visibility: hidden;
+}
+.chat-panel[data-open] {
+  transition: opacity 180ms ease, transform 240ms var(--ease-out), visibility 0s;
+}
