@@ -1720,3 +1720,29 @@ html[data-scribble] .identity-name::selection {
 .chat-panel[data-open] {
   transition: opacity 180ms ease, transform 240ms var(--ease-out), visibility 0s;
 }
+
+/* ---------- Print: only the page, with a line of thanks at the end ---------- */
+@media print {
+  .scene-hero,
+  .scene-foot,
+  .header-blur,
+  .preview-card,
+  .pointer-card,
+  .chat-launcher,
+  .chat-panel,
+  .egg-toast,
+  .say-hi,
+  .contacts {
+    display: none !important;
+  }
+  .identity {
+    position: static !important;
+  }
+  main::after {
+    content: "Printed from Hiruna's site. Thanks for keeping it on paper.";
+    display: block;
+    margin-top: 3rem;
+    font: 600 20px var(--font-hand);
+    color: var(--accent);
+  }
+}
