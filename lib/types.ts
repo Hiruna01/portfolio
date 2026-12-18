@@ -125,4 +125,3 @@ export type ChatEvent =
   | { t: "error"; message: string }
   | { t: "done" };
 
-/** The answer modes a visitor can pick in the prompt bar: Hiru Flash, Hiru Core and Hiru Reason. */
