@@ -73,7 +73,8 @@ export const projectSchema = z.object({
   /** The small square icon beside the title. Without one, the title's first letter is shown. */
   icon: link.refine((v) => v !== "#", "Give the image's address").optional(),
   window: z.enum(["dark", "light"]),
-  backdrop: z.enum(["sea", "cloud", "moss", "plum", "ember", "dusk"]),
+  /** A gradient the site no longer draws. Still written, because versions deployed before December 2026 require it. */
+  backdrop: z.enum(["sea", "cloud", "moss", "plum", "ember", "dusk"]).default("sea"),
   featured: z.boolean().optional(),
   /** Kept off the public site and away from the agent; still listed in the admin. */
   hidden: z.boolean().optional(),

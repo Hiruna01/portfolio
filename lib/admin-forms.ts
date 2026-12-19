@@ -11,11 +11,10 @@ export type Values = Record<string, string | boolean>;
 export type Field = {
   name: string;
   label: string;
-  kind: "text" | "textarea" | "select" | "checkbox" | "number" | "image" | "media" | "swatches";
+  kind: "text" | "textarea" | "select" | "checkbox" | "number" | "image" | "media";
   help?: string;
   rows?: number;
-  /** For swatches, `swatch` is the CSS class that paints the option. */
-  options?: { value: string; label: string; swatch?: string }[];
+  options?: { value: string; label: string }[];
   /** Only show this field while another field has one of these values. */
   showWhen?: { field: string; in: string[] };
   /** Shown but not editable once the record exists. */
@@ -54,7 +53,6 @@ const hiddenField: Field = {
 };
 
 const when = (...kinds: string[]) => ({ field: "preview_kind", in: kinds });
-const BACKDROPS = ["sea", "cloud", "moss", "plum", "ember", "dusk"] as const;
 
 const FIELDS: Record<ItemType, Field[]> = {
   project: [
@@ -119,13 +117,6 @@ const FIELDS: Record<ItemType, Field[]> = {
     },
     { name: "pv_alt", label: "Screenshot description", kind: "text", help: "Read aloud by screen readers.", showWhen: when("image") },
     { name: "window", label: "Preview window", kind: "select", options: opt(["dark", "light"]), showWhen: when("trace", "search", "bars", "voice", "diff", "curve") },
-    {
-      name: "backdrop",
-      label: "Background gradient",
-      kind: "swatches",
-      help: "The gradient behind the card's preview.",
-      options: BACKDROPS.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1), swatch: `scene-${value}` })),
-    },
   ],
   article: [
     idField,
@@ -179,7 +170,7 @@ const FIELDS: Record<ItemType, Field[]> = {
 export const itemFields = (type: ItemType) => FIELDS[type];
 
 const BLANK: Record<ItemType, Values> = {
-  project: { status: "completed", preview_kind: "trace", window: "dark", backdrop: "sea", featured: false, hidden: false },
+  project: { status: "completed", preview_kind: "trace", window: "dark", featured: false, hidden: false },
   article: { draft: false, hidden: false },
   content: { featured: false, hidden: false },
 };
@@ -220,7 +211,6 @@ export function itemToValues(type: ItemType, item: unknown | null): Values {
     featured: Boolean(p.featured),
     hidden: Boolean(p.hidden),
     window: p.window,
-    backdrop: p.backdrop,
     preview_kind: p.preview.kind,
   };
   const pv = p.preview;
@@ -298,7 +288,6 @@ export function valuesToItem(type: ItemType, v: Values): unknown {
     links: { live: s("live") || undefined, github: s("github") || undefined },
     preview,
     window: s("window") || "dark",
-    backdrop: s("backdrop"),
   };
 }
 

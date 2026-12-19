@@ -106,26 +106,6 @@ export function AdminForm({ fields, initial, action, submitLabel, cancelHref, ed
                 />
               </div>
             )}
-            {field.kind === "swatches" && (
-              <div role="radiogroup" aria-label={field.label} className="flex flex-wrap gap-2.5">
-                {field.options?.map((option) => (
-                  <label key={option.value} className="group cursor-pointer text-center">
-                    <input
-                      type="radio"
-                      name={field.name}
-                      value={option.value}
-                      defaultChecked={String(value ?? field.options?.[0]?.value) === option.value}
-                      className="peer sr-only"
-                    />
-                    <span
-                      className={`block h-11 w-16 rounded-[9px] ring-1 ring-line transition-shadow group-hover:ring-soft peer-checked:ring-2 peer-checked:ring-accent peer-checked:ring-offset-2 peer-checked:ring-offset-bg peer-focus-visible:outline-2 peer-focus-visible:outline-accent ${option.swatch ?? ""}`}
-                      aria-hidden="true"
-                    />
-                    <span className="mt-1.5 block text-[12.5px] text-body peer-checked:font-medium peer-checked:text-strong">{option.label}</span>
-                  </label>
-                ))}
-              </div>
-            )}
             {field.kind === "select" && (
               <select
                 id={id}

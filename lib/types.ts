@@ -32,6 +32,7 @@ export type Project = {
   window: "dark" | "light";
   /** The small square icon beside the title: an upload, or a file in public/icons. */
   icon?: string;
+  /** No longer drawn; see the schema. */
   backdrop: Backdrop;
   featured?: boolean;
   hidden?: boolean;
