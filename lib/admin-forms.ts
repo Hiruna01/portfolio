@@ -114,7 +114,7 @@ const FIELDS: Record<ItemType, Field[]> = {
       name: "pv_src",
       label: "Screenshot or GIF",
       kind: "image",
-      help: "Upload a PNG, JPEG, WebP or GIF (animated GIFs play on the card), or paste an https:// address. It sits in a rounded window on the backdrop below, cropped to fill it. A 16:10 image fits best. Uploads are limited to 4 MB.",
+      help: "Upload a PNG, JPEG, WebP or GIF (animated GIFs play on the card), or paste an https:// address. It fills the card as it is. A 16:9 image fits exactly; others are cropped to it. Uploads are limited to 4 MB.",
       showWhen: when("image"),
     },
     { name: "pv_alt", label: "Screenshot description", kind: "text", help: "Read aloud by screen readers.", showWhen: when("image") },
