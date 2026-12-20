@@ -67,7 +67,8 @@ const FIELDS: Record<ItemType, Field[]> = {
       kind: "image",
       help: "Optional. The small square beside the project's name, shown at 20 pixels with rounded corners: one bold shape on a plain colour reads best. Upload a square PNG or WebP (96 pixels or more), or give the path of a file in public/icons. Without one, the first letter is shown.",
     },
-    { name: "description", label: "Card description", kind: "textarea", rows: 2 },
+    { name: "tagline", label: "Tagline", kind: "text", help: "Shown beside the title on the home page. About 45 characters fits on one line; 60 at most. Without one, the card description is shown there, cut to fit." },
+    { name: "description", label: "Card description", kind: "textarea", rows: 2, help: "Shown on the card that follows the pointer and at the top of the project's page." },
     {
       name: "details",
       label: "Full details",
@@ -208,6 +209,7 @@ export function itemToValues(type: ItemType, item: unknown | null): Values {
     status: p.status,
     category: p.category,
     icon: p.icon ?? "",
+    tagline: p.tagline ?? "",
     description: p.description,
     details: p.details,
     media: (p.media ?? []).map((m) => (m.caption ? `${m.src} | ${m.caption}` : m.src)).join("\n"),
@@ -284,6 +286,7 @@ export function valuesToItem(type: ItemType, v: Values): unknown {
     status: s("status"),
     category: s("category"),
     icon: s("icon") || undefined,
+    tagline: s("tagline") || undefined,
     description: s("description"),
     details: s("details"),
     media: lines(s("media")).map((line) => {
