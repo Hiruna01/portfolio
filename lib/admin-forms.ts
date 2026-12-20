@@ -61,6 +61,12 @@ const FIELDS: Record<ItemType, Field[]> = {
     { name: "date", label: "Date", kind: "text", help: "Shown as written, for example Sep 2026." },
     { name: "status", label: "Status", kind: "select", options: [{ value: "completed", label: "Completed" }, { value: "in-progress", label: "In progress" }] },
     { name: "category", label: "Category", kind: "text", help: "Categories become the filter tabs on the Projects page." },
+    {
+      name: "icon",
+      label: "Icon",
+      kind: "image",
+      help: "Optional. The small square beside the project's name, shown at 20 pixels with rounded corners: one bold shape on a plain colour reads best. Upload a square PNG or WebP (96 pixels or more), or give the path of a file in public/icons. Without one, the first letter is shown.",
+    },
     { name: "description", label: "Card description", kind: "textarea", rows: 2 },
     {
       name: "details",
@@ -201,6 +207,7 @@ export function itemToValues(type: ItemType, item: unknown | null): Values {
     date: p.date,
     status: p.status,
     category: p.category,
+    icon: p.icon ?? "",
     description: p.description,
     details: p.details,
     media: (p.media ?? []).map((m) => (m.caption ? `${m.src} | ${m.caption}` : m.src)).join("\n"),
@@ -276,6 +283,7 @@ export function valuesToItem(type: ItemType, v: Values): unknown {
     date: s("date"),
     status: s("status"),
     category: s("category"),
+    icon: s("icon") || undefined,
     description: s("description"),
     details: s("details"),
     media: lines(s("media")).map((line) => {

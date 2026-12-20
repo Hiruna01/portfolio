@@ -109,6 +109,7 @@ export async function saveItemAction(typeArg: string, originalId: string | null,
 
   try {
     if (type === "project" && values.preview_kind === "image") await applyUpload(form, values, "pv_src");
+    if (type === "project") await applyUpload(form, values, "icon");
     if (type === "project") await applyMediaUploads(form, values, "media");
     if (type === "content") await applyUpload(form, values, "thumbnail");
   } catch (err) {
