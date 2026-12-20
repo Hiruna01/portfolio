@@ -44,7 +44,6 @@ const idField: Field = {
   lockOnEdit: true,
 };
 const tagsField: Field = { name: "tags", label: "Search keywords", kind: "text", help: "Comma separated. These help the agent find this item." };
-const featuredField: Field = { name: "featured", label: "Show on the About page", kind: "checkbox" };
 const hiddenField: Field = {
   name: "hidden",
   label: "Hide from the site",
@@ -87,7 +86,6 @@ const FIELDS: Record<ItemType, Field[]> = {
     tagsField,
     { name: "live", label: "Live link", kind: "text", help: "Optional. Leave empty to hide the button." },
     { name: "github", label: "GitHub link", kind: "text", help: "Optional." },
-    featuredField,
     hiddenField,
     {
       name: "preview_kind",
@@ -169,7 +167,6 @@ const FIELDS: Record<ItemType, Field[]> = {
     },
     { name: "url", label: "Link", kind: "text" },
     tagsField,
-    featuredField,
     hiddenField,
   ],
 };
