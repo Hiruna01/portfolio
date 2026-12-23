@@ -15,6 +15,7 @@ const links = [
   { href: "/admin/content", label: "Content" },
   { href: "/admin/profile", label: "Profile" },
   { href: "/admin/agent", label: "Agent" },
+  { href: "/admin/scene", label: "Scene" },
   { href: "/admin/pond", label: "Koi pond" },
 ];
 
