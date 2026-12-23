@@ -18,7 +18,7 @@ import {
   type Values,
 } from "@/lib/admin-forms";
 import { clientIp, logIn, logOut, requireAdmin } from "@/lib/auth";
-import { agentSettingsSchema, itemSchemas, pondSettingsSchema, profileSchema, type ItemType } from "@/lib/schemas";
+import { agentSettingsSchema, itemSchemas, pondSettingsSchema, profileSchema, sceneSettingsSchema, type ItemType } from "@/lib/schemas";
 import { draftProject, DraftError } from "@/lib/drafter";
 import { GitHubError } from "@/lib/drafter/github";
 import {
@@ -260,15 +260,31 @@ export async function saveAgentAction(prev: FormState, form: FormData): Promise<
   return { n: prev.n + 1, ok: true, message: "Agent settings saved.", values };
 }
 
-export type PondFormState = { n: number; ok?: boolean; message?: string };
+export type SettingsFormState = { n: number; ok?: boolean; message?: string };
 
-export async function savePondAction(prev: PondFormState, form: FormData): Promise<PondFormState> {
-  await requireAdmin();
-  let raw: unknown = null;
+/** The settings a visual editor sends as one JSON field; null when they cannot be read. */
+function sentSettings(form: FormData): unknown {
   try {
-    raw = JSON.parse(String(form.get("settings") ?? "").slice(0, 4000));
-  } catch {}
-  const parsed = pondSettingsSchema.safeParse(raw);
+    return JSON.parse(String(form.get("settings") ?? "").slice(0, 4000));
+  } catch {
+    return null;
+  }
+}
+
+export async function saveSceneAction(prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+  await requireAdmin();
+  const parsed = sceneSettingsSchema.safeParse(sentSettings(form));
+  if (!parsed.success) return { n: prev.n + 1, message: "Those settings could not be read. Reload the page and try again." };
+  await saveSetting("scene", parsed.data);
+  const { mode, scene, rotation, hero, foot } = parsed.data;
+  await logActivity("Edited scene", !hero && !foot ? "off" : mode === "one" ? scene : `daily: ${rotation.join(", ")}`);
+  updateTag(CONTENT_TAG);
+  return { n: prev.n + 1, ok: true, message: "Saved. The home page now shows this." };
+}
+
+export async function savePondAction(prev: SettingsFormState, form: FormData): Promise<SettingsFormState> {
+  await requireAdmin();
+  const parsed = pondSettingsSchema.safeParse(sentSettings(form));
   if (!parsed.success) return { n: prev.n + 1, message: "Those settings could not be read. Reload the page and try again." };
   await saveSetting("pond", parsed.data);
   await logActivity("Edited koi pond", `${parsed.data.count} koi, ${parsed.data.colors} colours`);
