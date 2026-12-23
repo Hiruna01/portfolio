@@ -261,7 +261,7 @@ export function ChatWidget({ name, suggestions, enabled }: Props) {
         }`}
       >
         <AIOrbFace size={36} pose={launcherPose} className="chat-orb" />
-        <span>Ask {first}</span>
+        <span className="chat-launcher-words">Ask {first}</span>
         <kbd className="rounded-md px-1.5 py-1 font-mono text-[11px] leading-none font-medium text-soft shadow-[inset_0_0_0_1px_var(--line)] max-sm:hidden">/</kbd>
       </button>
 

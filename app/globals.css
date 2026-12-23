@@ -1444,6 +1444,28 @@ html[data-scribble] .identity-name::selection {
     translate: 0 -5px;
   }
 }
+/* On a phone the launcher shrinks to its face over the footer's scene, so it does not cover the picture. */
+.chat-launcher-words {
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .chat-launcher {
+    transition-property: translate, scale, opacity, box-shadow, gap, padding;
+  }
+  .chat-launcher-words {
+    max-width: 10rem;
+    transition: max-width 240ms var(--ease-out), opacity 160ms ease;
+  }
+  [data-scene-near] .chat-launcher {
+    gap: 0;
+    padding-right: 6px;
+  }
+  [data-scene-near] .chat-launcher-words {
+    max-width: 0;
+    opacity: 0;
+  }
+}
 /* The face's speech bubble is made for a larger face; at launcher size it stays hidden. */
 .chat-orb .sui-agent-orb-cue {
   display: none;
