@@ -154,6 +154,38 @@ body {
   padding-top: 4.5rem;
   padding-bottom: 6rem;
 }
+/* ---------- The scene (components/scene/): pixel art around the hero and under the footer ---------- */
+.scene-hero {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 320px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.scene-foot {
+  position: relative;
+  height: 384px;
+  overflow: hidden;
+}
+@media (max-width: 760px) {
+  .scene-foot {
+    height: 288px;
+  }
+}
+.home[data-scene] {
+  padding-bottom: 0;
+}
+.scene-canvas {
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+.scene-canvas[data-ready] {
+  opacity: 1;
+}
 /* A little larger than the rows and narrower than the column, for lines of about 70 characters. */
 .intro {
   margin-top: 1.5rem;
@@ -1445,6 +1477,8 @@ html[data-scribble] .identity-name::selection {
 }
 /* ---------- Print: only the page, with a line of thanks at the end ---------- */
 @media print {
+  .scene-hero,
+  .scene-foot,
   .header-blur,
   .preview-card,
   .pointer-card,
