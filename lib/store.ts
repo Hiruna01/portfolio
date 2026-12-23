@@ -8,6 +8,7 @@ import { query, useSeedContent } from "./db";
 import {
   agentSettingsSchema,
   readPondSettings as parsePondSettings,
+  readSceneSettings as parseSceneSettings,
   articleSchema,
   defaultAgentSettings,
   itemSchemas,
@@ -16,6 +17,7 @@ import {
   projectSchema,
   type AgentSettings,
   type PondSettings,
+  type SceneSettings,
   type ItemType,
 } from "./schemas";
 import { articleItem, postItem, projectItem } from "./content";
@@ -72,6 +74,11 @@ export async function readPondSettings(): Promise<PondSettings> {
   return parsePondSettings(await readSetting("pond"));
 }
 
+export async function readSceneSettings(): Promise<SceneSettings> {
+  if (useSeedContent) return parseSceneSettings(null);
+  return parseSceneSettings(await readSetting("scene"));
+}
+
 // ---------- Cached reads for the public pages and the agent ----------
 // Hidden items are left out here, so no public page, project page or agent tool can reach them.
 
@@ -110,6 +117,13 @@ export async function getPondSettings(): Promise<PondSettings> {
   cacheLife("hours");
   cacheTag(CONTENT_TAG);
   return readPondSettings();
+}
+
+export async function getSceneSettings(): Promise<SceneSettings> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CONTENT_TAG);
+  return readSceneSettings();
 }
 
 export async function getAgentSettings(): Promise<AgentSettings> {
@@ -206,7 +220,7 @@ export async function moveItem(type: ItemType, id: string, direction: "up" | "do
   }
 }
 
-export async function saveSetting(key: "profile" | "agent" | "pond", value: unknown): Promise<void> {
+export async function saveSetting(key: "profile" | "agent" | "pond" | "scene", value: unknown): Promise<void> {
   await query(
     `INSERT INTO settings (key, value) VALUES ($1, $2::jsonb)
      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,

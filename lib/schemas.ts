@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SCENE_IDS } from "./scenes";
 
 // Validation for everything the admin can save. The server runs these on every write,
 // and again on every read, so a malformed row can never reach a page or the agent.
@@ -231,6 +232,30 @@ export function readPondSettings(value: unknown, base: PondSettings = defaultPon
   if (!value || typeof value !== "object") return base;
   const parsed = pondSettingsSchema.safeParse({ ...base, ...value });
   return parsed.success ? parsed.data : base;
+}
+
+/**
+ * The pixel art around the hero and under the footer (lib/scenes.ts, components/scene/). `scene` is
+ * shown every day in the "one" mode; in the "daily" mode the scenes in `rotation` take turns.
+ */
+export const sceneSettingsSchema = z.object({
+  hero: z.boolean().default(true),
+  foot: z.boolean().default(true),
+  mode: z.enum(["one", "daily"]).default("one"),
+  scene: z.enum(SCENE_IDS).default("rings"),
+  rotation: z.array(z.enum(SCENE_IDS)).min(1, "Choose at least one scene").max(SCENE_IDS.length).default(SCENE_IDS),
+  colour: z.enum(["full", "grey"]).default("full"),
+  moving: z.boolean().default(true),
+});
+
+export type SceneSettings = z.infer<typeof sceneSettingsSchema>;
+
+export const defaultSceneSettings: SceneSettings = sceneSettingsSchema.parse({});
+
+/** Reads the stored settings; anything that does not fit falls back to the defaults. */
+export function readSceneSettings(value: unknown): SceneSettings {
+  const parsed = sceneSettingsSchema.safeParse(value ?? {});
+  return parsed.success ? parsed.data : defaultSceneSettings;
 }
 
 export const itemSchemas = { project: projectSchema, article: articleSchema, content: postSchema } as const;
