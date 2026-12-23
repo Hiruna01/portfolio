@@ -17,7 +17,7 @@ export const articleItem = (a: Article): Item => ({
   id: a.id,
   title: a.title,
   summary: a.summary,
-  href: `/articles#${a.id}`,
+  href: a.url,
 });
 
 export const postItem = (c: Post): Item => ({
@@ -26,7 +26,7 @@ export const postItem = (c: Post): Item => ({
   id: c.id,
   title: c.title,
   summary: c.summary,
-  href: `/content#${c.id}`,
+  href: `/#${c.id}`,
 });
 
 /**

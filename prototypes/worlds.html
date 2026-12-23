@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art for the hero and footer: every scene</title>
+<style>
+/* Mock-up only: a copy of the home page with pixel art around the hero and under the footer. The
+   scenes are in worlds-scenes.js; the site's own copies are in components/scene/. */
+@font-face { font-family: Geist; src: url(../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: GeistMono; src: url(../node_modules/next/dist/next-devtools/server/font/geist-mono-latin.woff2) format("woff2"); font-weight: 100 900; }
+:root { --bg:#fff; --strong:#1a1b1f; --text:#43464d; --soft:#73767d; --dot:#bcbec4; --line:#e6e7ea; --hover:#f1f1f3; --raise:#fff; --accent:#2f6df6; --ink:#4b4e56; --lamp:#fff; }
+[data-theme=dark] { --bg:#111113; --strong:#ededf0; --text:#c2c2c9; --soft:#8e8e97; --dot:#45454c; --line:#2a2a2f; --hover:#1e1e21; --raise:#19191c; --accent:#7aa7ff; --ink:#c9c9d2; --lamp:#ffe7a8; }
+[data-ink=blue] { --ink:#2349b8; --accent:#101f57; }
+[data-ink=blue][data-theme=dark] { --ink:#8fb1ff; --accent:#fff; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font:15px/24px Geist,system-ui,sans-serif; letter-spacing:-.012em; -webkit-font-smoothing:antialiased; }
+.site { position:relative; overflow-x:clip; }
+.column { width:min(100% - 2*clamp(1.25rem,4vw,2rem),40rem); margin-inline:auto; position:relative; }
+canvas { display:block; }
+.stage { position:relative; overflow:hidden; width:100%; height:384px; margin-top:8px; cursor:pointer; }
+.stage canvas { position:absolute; left:0; top:0; }
+.top { position:absolute; inset:0 0 auto 0; height:320px; overflow:hidden; pointer-events:none; }
+.top canvas { position:absolute; left:0; top:0; }
+.pix { image-rendering:pixelated; }
+@media (max-width:760px) { .stage { height:288px; } }
+[hidden] { display:none !important; }
+.home { padding-top:4.5rem; }
+.id { display:flex; align-items:center; gap:16px; height:42px; }
+.id img { width:42px; height:42px; border-radius:28%; }
+.id h1 { font-size:15.5px; font-weight:500; line-height:20px; color:var(--strong); letter-spacing:-.025em; }
+.id p { line-height:20px; color:var(--soft); }
+.id nav { margin-left:auto; display:flex; gap:16px; color:var(--soft); font-size:13px; }
+.intro { margin-top:24px; max-width:33rem; font-size:16px; text-wrap:pretty; }
+.intro p + p { margin-top:16px; }
+.intro b { font-weight:400; color:var(--strong); text-decoration:underline dotted var(--dot) 1px; text-underline-offset:3px; }
+.sec { margin-top:64px; }
+.head { display:flex; justify-content:space-between; font-size:13px; color:var(--soft); margin-bottom:8px; }
+.meta, .head span { font:400 12.5px/24px GeistMono,monospace; letter-spacing:-.01em; font-variant-numeric:tabular-nums; color:var(--soft); white-space:nowrap; }
+.row { display:flex; align-items:center; gap:8px; height:40px; margin:0 -8px; padding:0 8px; border-radius:10px; }
+.row:hover { background:var(--hover); }
+.row img { width:20px; height:20px; border-radius:5.5px; outline:1px solid rgb(128 128 128/.18); outline-offset:-1px; }
+.row b { font-weight:500; color:var(--strong); white-space:nowrap; }
+.row i { font-style:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.row u { flex:1; min-width:8px; border-bottom:1px dotted var(--dot); }
+@media (max-width:640px) { .row b ~ i { display:none; } .home { padding-top:4rem; } }
+.foot { display:flex; justify-content:space-between; }
+.foot b { font-weight:400; color:var(--strong); }
+@media (max-width:640px) { .foot { flex-direction:column; } }
+.ask { position:fixed; right:24px; bottom:24px; display:flex; align-items:center; gap:8px; padding:6px 14px 6px 6px; border-radius:99px; background:var(--raise); color:var(--strong); font-weight:500; font-size:14px; box-shadow:0 0 0 1px var(--line),0 10px 30px -10px rgb(0 0 0/.25); }
+.ask::before { content:""; width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#9cc4ff,#3b7bf7 70%); }
+/* The contact sheet: all six scenes side by side in the chosen style. */
+.sheet { max-width:1480px; margin:auto; padding:40px 32px 200px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr)); gap:32px; }
+.sheet figure { cursor:pointer; }
+.sheet canvas { position:absolute; left:0; top:0; }
+.sheet canvas:not(.pix) { width:100%; height:100%; }
+.sheet h2 { grid-column:1/-1; font-size:15px; font-weight:500; color:var(--strong); margin-top:16px; }
+.sheet h2 span { color:var(--soft); font-weight:400; margin-left:8px; }
+.sheet .frame { position:relative; height:384px; border-radius:14px; overflow:hidden; box-shadow:0 0 0 1px var(--line); }
+.sheet figcaption { margin-top:8px; display:flex; justify-content:space-between; color:var(--strong); }
+.sheet figure { container-type:inline-size; }
+@container (max-width:759.9px) { .sheet .frame { height:288px; } }
+.sheet figcaption i { font-style:normal; color:var(--soft); }
+/* The switcher: not part of the design. */
+.panel { position:fixed; left:16px; bottom:16px; z-index:9; width:264px; padding:12px; border-radius:16px; background:var(--raise); box-shadow:0 0 0 1px var(--line),0 14px 40px -12px rgb(0 0 0/.3); font-size:13px; line-height:20px; }
+.panel fieldset { border:0; margin-bottom:10px; }
+.panel legend { color:var(--soft); margin-bottom:4px; }
+.panel .opts { display:flex; flex-wrap:wrap; gap:4px; }
+.panel button { font:inherit; color:var(--text); background:var(--hover); border:0; border-radius:8px; padding:3px 9px; cursor:pointer; }
+.panel button[aria-pressed=true] { background:var(--strong); color:var(--bg); }
+.panel.small fieldset { display:none; }
+@media (max-width:760px) { .panel { width:auto; right:16px; bottom:72px; max-height:46vh; overflow:auto; } }
+</style>
+</head>
+<body>
+<div class="site" id="page">
+  <div class="top" aria-hidden="true"><canvas id="hero" class="pix"></canvas></div>
+  <main class="column home">
+    <header class="id"><img src="../public/me.webp" alt=""><div><h1>Hiruna Dilmith</h1><p>AI Engineer</p></div><nav><span>Email</span><span>GitHub</span><span>LinkedIn</span></nav></header>
+    <section class="intro">
+      <p>I'm an AI engineering student based in <b>Sri Lanka</b>, building intelligent systems that solve real problems. I work with LLMs, agents and machine learning, and I build the web interfaces around them so they're easy to use.</p>
+      <p>Most recently I built <b>Kapruka Genie</b>, an AI shopping concierge for Kapruka.com that searches the live catalogue, remembers shoppers and places real orders. I care about creating reliable systems that people can trust.</p>
+      <p>I want to keep building and sharing what I learn to help people. This site has an agent built in: you can <b>ask it anything</b> about my work, or browse everything below.</p>
+      <p>Outside of work, I enjoy <b>learning new things</b>, <b>meeting new people</b>, <b>hiking</b> and <b>cricket</b>.</p>
+    </section>
+    <section class="sec" id="projects"><div class="head">Projects<span>06</span></div></section>
+    <section class="sec" id="writing"><div class="head">Writing<span>02</span></div></section>
+    <footer class="sec foot meta"><span>Sri Lanka <b id="clock"></b> GMT+5:30</span><span id="caption"></span></footer>
+  </main>
+  <div class="stage" id="stage" aria-hidden="true"><canvas id="foot" class="pix"></canvas></div>
+</div>
+<div class="sheet" id="sheet" hidden></div>
+<div class="ask">Ask Hiruna</div>
+<aside class="panel" aria-label="Mock-up controls">
+  <fieldset><legend>World, ancient and imagined</legend><div class="opts" data-key="world"></div></fieldset>
+  <fieldset><legend>Style</legend><div class="opts" data-key="style"></div></fieldset>
+  <fieldset><legend>Colour</legend><div class="opts" data-key="grey"></div></fieldset>
+  <div class="opts"><button id="theme" type="button">Day / night</button><button id="top" type="button">Hero art</button><button id="all" type="button">See all</button><button id="fold" type="button">Hide</button></div>
+</aside>
+<script src="worlds-engine.js"></script>
+<script src="worlds-scenes.js"></script>
+<script>
+const $ = (s) => document.querySelector(s), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PROJECTS = [["hotel-booking-intelligence","Hotel Booking Intelligence","Predicts price, cancellations and guest type"],["glassbox-rag","RAG Glassbox","Shows how RAG works, one step at a time"],["kapruka-ai-agent","Kapruka Genie","AI shopping concierge for Kapruka.com"],["ascii-koi","koi·pond","A dithered koi pond for website backgrounds"],["maintenx","MaintenX","Follows campus faults from report to repair"],["tutor-agent","TutorAgent","A study tutor that teaches from your own notes"]];
+PROJECTS.forEach(([id, name, line]) => $("#projects").insertAdjacentHTML("beforeend", `<div class="row"><img src="../public/icons/${id}.svg" alt=""><b>${name}</b><i>${line}</i><u></u><span class="meta">2026</span></div>`));
+[["How Apple Fit a 20-Billion-Parameter AI Model on Your iPhone","June 2026"],["What an agent loop actually does","Soon"]].forEach(([t, d]) => $("#writing").insertAdjacentHTML("beforeend", `<div class="row"><i style="color:var(--strong)">${t}</i><u></u><span class="meta">${d}</span></div>`));
+
+
+const clearOfText = (x, y, w, h) => { const away = Math.abs(x - w / 2) - Math.min(320, w / 2 - 20), beside = step(6, 90, away), above = 1 - step(34, 62, y); return Math.max(beside, above) * (1 - step(h * 0.6, h - 8, y)); };
+
+const root = document.documentElement, q = new URLSearchParams(location.hash.slice(1)); if (q.get("theme")) root.dataset.theme = q.get("theme");
+const state = { id: q.get("scene") || "rings", style: q.get("style") || "matched", grey: q.has("grey"), top: !q.has("nohero"), all: q.has("all") };
+const byId = Object.fromEntries(WORLDS.map((w) => [w.id, w])), hero = new Frame($("#hero"), "hero", clearOfText), foot = new Frame($("#foot"), "foot");
+const sheet = [];
+const visible = new Map(), seer = new IntersectionObserver((es) => es.forEach((e) => visible.set(e.target, e.isIntersecting))), seen = (el) => visible.get(el) !== false;
+const night = () => root.dataset.theme === "dark", styleOf = (w) => (state.style === "matched" ? w.style : state.style);
+function draw(now) {
+  const t = still ? 12 : now / 1000 + 20, dark = night();
+  if (state.all) { for (const s of sheet) if (seen(s.box)) s.frame.draw(s.world, { style: styleOf(s.world), night: dark, grey: state.grey, t }); return; }
+  const w = byId[state.id], o = { style: styleOf(w), night: dark, grey: state.grey, t }; if (state.top && seen(hero.el.parentNode)) hero.draw(w, o); if (seen(foot.el.parentNode)) foot.draw(w, o);
+}
+let last = 0; const loop = (now) => { if (now - last > (state.all ? 160 : 80)) { last = now; draw(now); } requestAnimationFrame(loop); };
+function buttons(key, list) { const box = $("[data-key=" + key + "]"); box.replaceChildren(...list.map(([v, label]) => { const b = Object.assign(document.createElement("button"), { type: "button", textContent: label }); b.dataset.v = v; b.onclick = () => { if (key === "world") { state.id = v; state.all = false; } else if (key === "grey") state.grey = v === "grey"; else state.style = v; apply(); }; return b; })); }
+function apply() {
+  const w = byId[state.id]; $("#page").hidden = state.all; $("#sheet").hidden = !state.all; $("#hero").hidden = !state.top;
+  $("#caption").textContent = w.place; $("#all").textContent = state.all ? "Back to the page" : "See all"; $("#top").setAttribute("aria-pressed", state.top);
+  buttons("style", [["matched", state.all ? "Matched" : "Matched (" + w.style + ")"], ["pixel", "Pixel"], ["dither", "Dither"]]); buttons("grey", [["colour", "Full colour"], ["grey", "Site greys"]]);
+  document.querySelectorAll("[data-key] button").forEach((b) => { const k = b.parentNode.dataset.key; b.setAttribute("aria-pressed", k === "grey" ? state.grey === (b.dataset.v === "grey") : k === "style" ? state.style === b.dataset.v : !state.all && state.id === b.dataset.v); });
+  if (still) requestAnimationFrame(draw);
+}
+function card(title, kind, id) { const f = document.createElement("figure"); f.innerHTML = '<div class="frame"><canvas></canvas></div><figcaption><span></span><i></i></figcaption>'; f.querySelector("span").textContent = title; f.querySelector("i").textContent = kind; f.onclick = () => { state.id = id; state.all = false; apply(); scrollTo(0, 99999); }; $("#sheet").append(f); const box = f.querySelector(".frame"); seer.observe(box); return [box, f.querySelector("canvas")]; }
+const title = (text, note) => $("#sheet").insertAdjacentHTML("beforeend", "<h2>" + text + "<span>" + note + "</span></h2>");
+$("#theme").onclick = () => { root.dataset.theme = night() ? "light" : "dark"; apply(); };
+$("#top").onclick = () => { state.top = !state.top; apply(); };
+$("#all").onclick = () => { state.all = !state.all; apply(); scrollTo(0, 0); };
+$("#fold").onclick = (e) => { e.target.textContent = $(".panel").classList.toggle("small") ? "Show" : "Hide"; };
+setInterval(() => { $("#clock").textContent = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(11, 19); }, 250);
+addEventListener("resize", () => still && draw(performance.now()));
+(async () => {
+  title("World, ancient and imagined", "");for (const w of WORLDS) { const [box, el] = card(w.place, w.kind + ", " + w.style, w.id); el.className = "pix"; sheet.push({ world: w, box, frame: new Frame(el, "foot") }); }
+  buttons("world", WORLDS.map((w) => [w.id, w.name])); await document.fonts.load("500 10px GeistMono");
+  seer.observe(hero.el.parentNode); seer.observe(foot.el.parentNode); apply(); if (!still) requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

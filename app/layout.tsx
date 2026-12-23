@@ -1,53 +1,47 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
-import { Header } from "@/components/header";
 import { InlineScript } from "@/components/inline-script";
-import { PondBackground } from "@/components/pond-background";
-import { getProfile } from "@/lib/store";
+import { SiteExtras } from "@/components/site-extras";
+import { withDefaults } from "@/lib/profile";
+import { getAgentSettings, getPondSettings, getProfile } from "@/lib/store";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Geist for text and its mono for metadata (counts, dates, the clock, tags), so the two share their
+// shapes; Caveat is the handwriting on notes and the "say hi!" arrow.
+const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const hand = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: ["600"] });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const profile = await getProfile();
+  const profile = withDefaults(await getProfile());
   return {
-    title: { default: `${profile.name}, AI engineer`, template: `%s | ${profile.name}` },
-    description: `Ask ${profile.name}'s agent about projects, articles and content, or browse them yourself.`,
+    title: { default: `${profile.name}, ${profile.role}`, template: `%s | ${profile.name}` },
+    description: `${profile.tagline}. Projects, writing and talks by ${profile.name}, with an agent you can ask about any of it.`,
   };
 }
 
 // Runs before first paint so a saved dark theme does not flash light.
 const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
 
-// The header's link to the agent page carries the first name from the profile ("Ask Hiruna").
-async function ProfileHeader() {
-  const profile = await getProfile();
-  return <Header name={profile.name} />;
+async function Extras() {
+  const [profile, agent, pond] = await Promise.all([getProfile(), getAgentSettings(), getPondSettings()]);
+  const p = withDefaults(profile);
+  return <SiteExtras name={p.name} photo={p.photo} suggestions={agent.suggestions} enabled={agent.enabled} pond={pond} />;
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      data-theme="light"
-      suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-    >
+    <html lang="en" data-theme="light" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${hand.variable}`}>
       <head>
         <InlineScript html={themeScript} />
       </head>
       <body className="font-sans">
-        {/* Like the header, the pond reads the current path (it is left out of the admin area). */}
+        <div className="site-root">{children}</div>
+        {/* Reads the current path (left out of the admin), which is only known per request. */}
         <Suspense fallback={null}>
-          <PondBackground />
+          <Extras />
         </Suspense>
-        {/* The header reads the current path, which is only known per request on dynamic routes. */}
-        <Suspense fallback={<div className="h-[60px]" />}>
-          <ProfileHeader />
-        </Suspense>
-        {children}
       </body>
     </html>
   );

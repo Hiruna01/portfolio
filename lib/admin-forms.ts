@@ -11,11 +11,10 @@ export type Values = Record<string, string | boolean>;
 export type Field = {
   name: string;
   label: string;
-  kind: "text" | "textarea" | "select" | "checkbox" | "number" | "image" | "media" | "swatches";
+  kind: "text" | "textarea" | "select" | "checkbox" | "number" | "image" | "media";
   help?: string;
   rows?: number;
-  /** For swatches, `swatch` is the CSS class that paints the option. */
-  options?: { value: string; label: string; swatch?: string }[];
+  options?: { value: string; label: string }[];
   /** Only show this field while another field has one of these values. */
   showWhen?: { field: string; in: string[] };
   /** Shown but not editable once the record exists. */
@@ -45,7 +44,6 @@ const idField: Field = {
   lockOnEdit: true,
 };
 const tagsField: Field = { name: "tags", label: "Search keywords", kind: "text", help: "Comma separated. These help the agent find this item." };
-const featuredField: Field = { name: "featured", label: "Show on the About page", kind: "checkbox" };
 const hiddenField: Field = {
   name: "hidden",
   label: "Hide from the site",
@@ -54,7 +52,6 @@ const hiddenField: Field = {
 };
 
 const when = (...kinds: string[]) => ({ field: "preview_kind", in: kinds });
-const BACKDROPS = ["sea", "cloud", "moss", "plum", "ember", "dusk"] as const;
 
 const FIELDS: Record<ItemType, Field[]> = {
   project: [
@@ -63,7 +60,14 @@ const FIELDS: Record<ItemType, Field[]> = {
     { name: "date", label: "Date", kind: "text", help: "Shown as written, for example Sep 2026." },
     { name: "status", label: "Status", kind: "select", options: [{ value: "completed", label: "Completed" }, { value: "in-progress", label: "In progress" }] },
     { name: "category", label: "Category", kind: "text", help: "Categories become the filter tabs on the Projects page." },
-    { name: "description", label: "Card description", kind: "textarea", rows: 2 },
+    {
+      name: "icon",
+      label: "Icon",
+      kind: "image",
+      help: "Optional. The small square beside the project's name, shown at 20 pixels with rounded corners: one bold shape on a plain colour reads best. Upload a square PNG or WebP (96 pixels or more), or give the path of a file in public/icons. Without one, the first letter is shown.",
+    },
+    { name: "tagline", label: "Tagline", kind: "text", help: "Shown beside the title on the home page. About 45 characters fits on one line; 60 at most. Without one, the card description is shown there, cut to fit." },
+    { name: "description", label: "Card description", kind: "textarea", rows: 2, help: "Shown on the card that follows the pointer and at the top of the project's page." },
     {
       name: "details",
       label: "Full details",
@@ -82,7 +86,6 @@ const FIELDS: Record<ItemType, Field[]> = {
     tagsField,
     { name: "live", label: "Live link", kind: "text", help: "Optional. Leave empty to hide the button." },
     { name: "github", label: "GitHub link", kind: "text", help: "Optional." },
-    featuredField,
     hiddenField,
     {
       name: "preview_kind",
@@ -114,18 +117,11 @@ const FIELDS: Record<ItemType, Field[]> = {
       name: "pv_src",
       label: "Screenshot or GIF",
       kind: "image",
-      help: "Upload a PNG, JPEG, WebP or GIF (animated GIFs play on the card), or paste an https:// address. It sits in a rounded window on the backdrop below, cropped to fill it. A 16:10 image fits best. Uploads are limited to 4 MB.",
+      help: "Upload a PNG, JPEG, WebP or GIF (animated GIFs play on the card), or paste an https:// address. It fills the card as it is. A 16:9 image fits exactly; others are cropped to it. Uploads are limited to 4 MB.",
       showWhen: when("image"),
     },
     { name: "pv_alt", label: "Screenshot description", kind: "text", help: "Read aloud by screen readers.", showWhen: when("image") },
     { name: "window", label: "Preview window", kind: "select", options: opt(["dark", "light"]), showWhen: when("trace", "search", "bars", "voice", "diff", "curve") },
-    {
-      name: "backdrop",
-      label: "Background gradient",
-      kind: "swatches",
-      help: "The gradient behind the card's preview.",
-      options: BACKDROPS.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1), swatch: `scene-${value}` })),
-    },
   ],
   article: [
     idField,
@@ -135,7 +131,12 @@ const FIELDS: Record<ItemType, Field[]> = {
     { name: "summary", label: "Summary", kind: "textarea", rows: 3, help: "Shown under the title and read by the agent." },
     { name: "url", label: "Link", kind: "text", help: "Where the article lives." },
     tagsField,
-    featuredField,
+    {
+      name: "draft",
+      label: "Still being written",
+      kind: "checkbox",
+      help: "Listed on the home page as Soon, without a link. The agent does not see it.",
+    },
     hiddenField,
   ],
   content: [
@@ -166,7 +167,6 @@ const FIELDS: Record<ItemType, Field[]> = {
     },
     { name: "url", label: "Link", kind: "text" },
     tagsField,
-    featuredField,
     hiddenField,
   ],
 };
@@ -174,8 +174,8 @@ const FIELDS: Record<ItemType, Field[]> = {
 export const itemFields = (type: ItemType) => FIELDS[type];
 
 const BLANK: Record<ItemType, Values> = {
-  project: { status: "completed", preview_kind: "trace", window: "dark", backdrop: "sea", featured: false, hidden: false },
-  article: { featured: false, hidden: false },
+  project: { status: "completed", preview_kind: "trace", window: "dark", featured: false, hidden: false },
+  article: { draft: false, hidden: false },
   content: { featured: false, hidden: false },
 };
 
@@ -183,7 +183,7 @@ export function itemToValues(type: ItemType, item: unknown | null): Values {
   if (!item) return { ...BLANK[type] };
   if (type === "article") {
     const a = item as Article;
-    return { ...a, tags: a.tags.join(", "), featured: Boolean(a.featured), hidden: Boolean(a.hidden) };
+    return { ...a, tags: a.tags.join(", "), draft: Boolean(a.draft), featured: Boolean(a.featured), hidden: Boolean(a.hidden) };
   }
   if (type === "content") {
     const c = item as Post;
@@ -205,6 +205,8 @@ export function itemToValues(type: ItemType, item: unknown | null): Values {
     date: p.date,
     status: p.status,
     category: p.category,
+    icon: p.icon ?? "",
+    tagline: p.tagline ?? "",
     description: p.description,
     details: p.details,
     media: (p.media ?? []).map((m) => (m.caption ? `${m.src} | ${m.caption}` : m.src)).join("\n"),
@@ -215,7 +217,6 @@ export function itemToValues(type: ItemType, item: unknown | null): Values {
     featured: Boolean(p.featured),
     hidden: Boolean(p.hidden),
     window: p.window,
-    backdrop: p.backdrop,
     preview_kind: p.preview.kind,
   };
   const pv = p.preview;
@@ -243,7 +244,7 @@ export function readValues(fields: Field[], form: FormData): Values {
 export function valuesToItem(type: ItemType, v: Values): unknown {
   const s = (name: string) => String(v[name] ?? "").trim();
   const base = { id: s("id"), title: s("title"), tags: csv(s("tags")), featured: v.featured === true, hidden: v.hidden === true };
-  if (type === "article") return { ...base, date: s("date"), readingTime: s("readingTime"), summary: s("summary"), url: s("url") };
+  if (type === "article") return { ...base, date: s("date"), readingTime: s("readingTime"), summary: s("summary"), url: s("url"), draft: v.draft === true };
   if (type === "content") {
     const optional = (name: string) => s(name) || undefined;
     return {
@@ -281,6 +282,8 @@ export function valuesToItem(type: ItemType, v: Values): unknown {
     date: s("date"),
     status: s("status"),
     category: s("category"),
+    icon: s("icon") || undefined,
+    tagline: s("tagline") || undefined,
     description: s("description"),
     details: s("details"),
     media: lines(s("media")).map((line) => {
@@ -293,7 +296,6 @@ export function valuesToItem(type: ItemType, v: Values): unknown {
     links: { live: s("live") || undefined, github: s("github") || undefined },
     preview,
     window: s("window") || "dark",
-    backdrop: s("backdrop"),
   };
 }
 
@@ -301,20 +303,65 @@ export function valuesToItem(type: ItemType, v: Values): unknown {
 
 export const profileFields: Field[] = [
   { name: "name", label: "Name", kind: "text" },
-  { name: "tagline", label: "Tagline", kind: "text" },
-  { name: "intro", label: "Intro", kind: "textarea", rows: 8, help: "Shown at the top of the About page. Leave a blank line between paragraphs." },
+  { name: "role", label: "Role", kind: "text", help: "The line under your name, for example AI Engineer." },
+  {
+    name: "photo",
+    label: "Photo",
+    kind: "image",
+    help: "A square photo works best. It is shown small, beside your name, and waves when clicked. PNG, JPEG or WebP, up to 4 MB.",
+  },
+  { name: "tagline", label: "Tagline", kind: "text", help: "Used in the page description and by the agent." },
+  {
+    name: "intro",
+    label: "Intro",
+    kind: "textarea",
+    rows: 8,
+    help: "Shown at the top of the home page. Leave a blank line between paragraphs. In braces you can name: {location} for the place card with the globe, {project:atlas} for a project's card, and {ask:any words} for a link that opens the chat.",
+  },
+  {
+    name: "hobbies",
+    label: "Hobbies",
+    kind: "textarea",
+    rows: 3,
+    help: "One per line, up to 5, in the order they're read: \"Outside of work, I enjoy …\" after the intro. Each plays something when pointed at. One about meeting people (or else the first) draws an arrow up to your contact links with \"say hi!\"; hiking plants a flag on a hill; cricket bowls a ball; others hop.",
+  },
+  { name: "location", label: "Location", kind: "text", help: "Shown in the intro and the footer, for example Sri Lanka." },
+  { name: "city", label: "City", kind: "text", help: "Optional. Labelled on the globe when someone zooms in far enough." },
+  { name: "coords", label: "Coordinates", kind: "text", help: "Latitude, longitude, for example 7.87, 80.77. The globe's pin." },
+  { name: "timeZone", label: "Time zone", kind: "text", help: "For the footer clock, for example Asia/Colombo." },
+  {
+    name: "experience",
+    label: "Experience",
+    kind: "textarea",
+    rows: 6,
+    help: "One per line as: Name | Role | Period | Description | Link (the link is optional). Newest first.",
+  },
   { name: "background", label: "Background for the agent", kind: "textarea", rows: 4, help: "The agent uses this when someone asks who you are." },
-  { name: "focus", label: "What I can help with", kind: "textarea", rows: 4, help: "One per line." },
+  { name: "focus", label: "What I can help with", kind: "textarea", rows: 4, help: "One per line. Read by the agent." },
   { name: "availability", label: "Availability", kind: "text" },
   { name: "email", label: "Email", kind: "text" },
-  { name: "links", label: "Social links", kind: "textarea", rows: 4, help: "One per line as: Label | https://address. GitHub, LinkedIn and X get their logos." },
+  {
+    name: "links",
+    label: "Social links",
+    kind: "textarea",
+    rows: 4,
+    help: "One per line as: Label | https://address. GitHub, LinkedIn and X get their logos, in the header's contact icons.",
+  },
 ];
 
 export function profileToValues(p: Profile): Values {
   return {
     name: p.name,
+    role: p.role ?? "",
+    photo: p.photo ?? "",
     tagline: p.tagline,
     intro: p.intro.join("\n\n"),
+    hobbies: (p.hobbies ?? []).join("\n"),
+    location: p.location?.name ?? "",
+    city: p.location?.city ?? "",
+    coords: p.location ? `${p.location.lat}, ${p.location.lon}` : "",
+    timeZone: p.location?.timeZone ?? "",
+    experience: (p.experience ?? []).map((j) => [j.name, j.role, j.period, j.text, j.url ?? ""].join(" | ").replace(/ \| $/, "")).join("\n"),
     background: p.background,
     focus: p.focus.join("\n"),
     availability: p.availability,
@@ -325,10 +372,22 @@ export function profileToValues(p: Profile): Values {
 
 export function valuesToProfile(v: Values): unknown {
   const s = (name: string) => String(v[name] ?? "").trim();
+  const [lat, lon] = s("coords").split(",").map((n) => Number(n.trim()));
+  const place = s("location")
+    ? { name: s("location"), lat, lon, timeZone: s("timeZone"), ...(s("city") ? { city: s("city") } : {}) }
+    : undefined;
   return {
     name: s("name"),
+    role: s("role") || undefined,
+    photo: s("photo") || undefined,
     tagline: s("tagline"),
     intro: s("intro").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
+    hobbies: lines(s("hobbies")),
+    location: place,
+    experience: lines(s("experience")).map((line) => {
+      const [name, role, period, text, url] = line.split("|").map((part) => part.trim());
+      return { name, role, period, text, ...(url ? { url } : {}) };
+    }),
     background: s("background"),
     focus: lines(s("focus")),
     availability: s("availability"),

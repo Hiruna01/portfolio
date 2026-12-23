@@ -4,6 +4,16 @@ import type { Article } from "@/lib/types";
 // `summary` is what the agent reads, so make it say what the article argues.
 export const articles: Article[] = [
   {
+    id: "agents-in-production",
+    title: "How I evaluate agents in production",
+    date: "2026",
+    readingTime: "10 min",
+    summary: "Placeholder draft: listed as Soon until it is published.",
+    url: "#",
+    tags: ["agents", "evals"],
+    draft: true,
+  },
+  {
     id: "agent-loop",
     title: "What an agent loop actually does",
     date: "Oct 2026",

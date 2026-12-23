@@ -44,3 +44,6 @@ next-env.d.ts
 # local development database and uploads
 /.data/
 /public/uploads/
+
+# reference copy of another person's site, kept on this computer only
+/prototypes/website-main/

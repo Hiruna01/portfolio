@@ -31,14 +31,23 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
-  // The koi pond's fish button lives in the bottom-left corner, so Next's development badge moves to the right.
-  devIndicators: { position: "bottom-right" },
+  // The chat launcher lives in the bottom-right corner, so Next's development badge moves to the left.
+  devIndicators: { position: "bottom-left" },
   partialPrefetching: true,
   // The local development database ships its own WebAssembly files and must not be bundled.
   serverExternalPackages: ["@electric-sql/pglite"],
   experimental: {
     // Room for image uploads from the admin (the upload itself is capped at 4 MB).
     serverActions: { bodySizeLimit: "5mb" },
+  },
+  // The site is one page now. The old browse pages send visitors to their part of it.
+  async redirects() {
+    return [
+      { source: "/about", destination: "/", permanent: false },
+      { source: "/projects", destination: "/#projects", permanent: false },
+      { source: "/articles", destination: "/#writing", permanent: false },
+      { source: "/content", destination: "/#content", permanent: false },
+    ];
   },
   async headers() {
     return [

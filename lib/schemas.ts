@@ -1,10 +1,23 @@
 import { z } from "zod";
+import { SCENE_IDS } from "./scenes";
 
 // Validation for everything the admin can save. The server runs these on every write,
 // and again on every read, so a malformed row can never reach a page or the agent.
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 const optionalText = (max: number) => z.string().trim().max(max);
+
+/**
+ * Titles pasted from LinkedIn and the like can carry "bold" made of mathematical letters, and emoji.
+ * Both ignore the site's type, and screen readers spell the letters out, so they become plain words.
+ */
+export const plainTitle = (value: string) =>
+  value
+    .replace(/[\u{1D400}-\u{1D7FF}]/gu, (letter) => letter.normalize("NFKC"))
+    .replace(/(?![©®™])\p{Extended_Pictographic}|[\u{FE0F}\u{200D}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+const title = (max: number) => text(max).transform(plainTitle).pipe(text(max));
 
 /** Links may point at a site page ("/x"), an anchor ("#"), or an http(s) address. Nothing else. */
 const link = z
@@ -48,6 +61,8 @@ export const projectSchema = z.object({
   date: text(30),
   status: z.enum(["completed", "in-progress"]),
   category: text(40),
+  /** The few words beside the title on the home page, short enough to fit without being cut off. */
+  tagline: optionalText(60).optional(),
   description: text(240),
   details: optionalText(6000),
   /** Pictures and videos shown on the project's page, in order. */
@@ -56,8 +71,11 @@ export const projectSchema = z.object({
   tags,
   links: z.object({ live: link.optional(), github: link.optional() }),
   preview: previewSchema,
+  /** The small square icon beside the title. Without one, the title's first letter is shown. */
+  icon: link.refine((v) => v !== "#", "Give the image's address").optional(),
   window: z.enum(["dark", "light"]),
-  backdrop: z.enum(["sea", "cloud", "moss", "plum", "ember", "dusk"]),
+  /** A gradient the site no longer draws. Still written, because versions deployed before December 2026 require it. */
+  backdrop: z.enum(["sea", "cloud", "moss", "plum", "ember", "dusk"]).default("sea"),
   featured: z.boolean().optional(),
   /** Kept off the public site and away from the agent; still listed in the admin. */
   hidden: z.boolean().optional(),
@@ -65,12 +83,14 @@ export const projectSchema = z.object({
 
 export const articleSchema = z.object({
   id: slug,
-  title: text(140),
+  title: title(140),
   date: text(30),
   readingTime: text(20),
   summary: text(400),
   url: link,
   tags,
+  /** Still being written: listed as "Soon", without a link, and kept away from the agent. */
+  draft: z.boolean().optional(),
   featured: z.boolean().optional(),
   /** Kept off the public site and away from the agent; still listed in the admin. */
   hidden: z.boolean().optional(),
@@ -79,7 +99,7 @@ export const articleSchema = z.object({
 export const postSchema = z.object({
   id: slug,
   kind: text(30),
-  title: text(140),
+  title: title(140),
   /** Where it was published, for example YouTube. Picks the icon and the thumbnail tint. */
   platform: optionalText(30).optional(),
   date: optionalText(30).optional(),
@@ -96,9 +116,40 @@ export const postSchema = z.object({
   hidden: z.boolean().optional(),
 });
 
+/** A time zone the browser knows, such as Asia/Colombo. */
+const timeZone = z
+  .string()
+  .trim()
+  .max(60)
+  .refine((v) => {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: v });
+      return true;
+    } catch {
+      return false;
+    }
+  }, "Use a time zone name such as Asia/Colombo");
+
+export const placeSchema = z.object({
+  name: text(60),
+  lat: z.number().min(-85).max(85),
+  lon: z.number().min(-180).max(180),
+  timeZone,
+  city: optionalText(60).optional(),
+});
+
+export const jobSchema = z.object({
+  name: text(60),
+  role: text(60),
+  period: text(30),
+  text: text(400),
+  url: link.optional(),
+});
+
 export const profileSchema = z.object({
   name: text(80),
-  /** Older profiles saved initials and a photo for an avatar that is no longer shown. Kept readable, never required. */
+  role: optionalText(60).optional(),
+  /** Older profiles saved initials for an avatar that is no longer shown. Kept readable, never required. */
   initials: optionalText(3).optional(),
   photo: link.optional(),
   tagline: text(120),
@@ -108,6 +159,9 @@ export const profileSchema = z.object({
   availability: text(240),
   email: z.email().max(160),
   links: z.array(z.object({ label: text(30), url: link })).max(8),
+  location: placeSchema.optional(),
+  experience: z.array(jobSchema).max(12).optional(),
+  hobbies: z.array(text(40)).max(5).optional(),
 });
 
 /** Models the admin may pick. Anything else is rejected, so a typo cannot break the agent. */
@@ -178,6 +232,30 @@ export function readPondSettings(value: unknown, base: PondSettings = defaultPon
   if (!value || typeof value !== "object") return base;
   const parsed = pondSettingsSchema.safeParse({ ...base, ...value });
   return parsed.success ? parsed.data : base;
+}
+
+/**
+ * The pixel art around the hero and under the footer (lib/scenes.ts, components/scene/). `scene` is
+ * shown every day in the "one" mode; in the "daily" mode the scenes in `rotation` take turns.
+ */
+export const sceneSettingsSchema = z.object({
+  hero: z.boolean().default(true),
+  foot: z.boolean().default(true),
+  mode: z.enum(["one", "daily"]).default("one"),
+  scene: z.enum(SCENE_IDS).default("rings"),
+  rotation: z.array(z.enum(SCENE_IDS)).min(1, "Choose at least one scene").max(SCENE_IDS.length).default(SCENE_IDS),
+  colour: z.enum(["full", "grey"]).default("full"),
+  moving: z.boolean().default(true),
+});
+
+export type SceneSettings = z.infer<typeof sceneSettingsSchema>;
+
+export const defaultSceneSettings: SceneSettings = sceneSettingsSchema.parse({});
+
+/** Reads the stored settings; anything that does not fit falls back to the defaults. */
+export function readSceneSettings(value: unknown): SceneSettings {
+  const parsed = sceneSettingsSchema.safeParse(value ?? {});
+  return parsed.success ? parsed.data : defaultSceneSettings;
 }
 
 export const itemSchemas = { project: projectSchema, article: articleSchema, content: postSchema } as const;

@@ -48,6 +48,7 @@ const previewOutput = z.discriminatedUnion("kind", [
 
 export const draftOutput = z.object({
   title: z.string(),
+  tagline: z.string(),
   description: z.string(),
   details: z.string(),
   category: z.string(),
@@ -72,6 +73,7 @@ Use only what the README and details support. Do not invent results, numbers, us
 
 Fields:
 - title: the project's name as people would say it, at most 80 characters.
+- tagline: what it does in about 45 characters, at most 60, with no full stop. It sits on one line beside the title, so do not repeat the title.
 - description: one or two sentences for the project card, at most 240 characters. What it is and what it does.
 - details: the full write-up for the project's own page, at most 6000 characters, in limited Markdown: paragraphs, **bold**, *italic*, links, "- " lists, and "## " or "### " headings. No images, tables, code blocks or HTML. Cover what it does, how it works, the interesting decisions or problems, and the current state. Separate paragraphs with a blank line.
 - category: one short category. Prefer one of the existing categories when it fits; only propose a new one when none does.
@@ -213,7 +215,7 @@ function fromRepo(repo: Repo, id: string): Project {
 
 /** The form fields a draft fills. Media, featured, window and backdrop are left to the admin. */
 const BASE_FIELDS = ["id", "title", "date", "status", "description", "stack", "tags", "github", "live"];
-const MODEL_FIELDS = ["category", "details", "preview_kind"];
+const MODEL_FIELDS = ["tagline", "category", "details", "preview_kind"];
 
 function previewFields(preview: Project["preview"]): string[] {
   const byKind: Record<string, string[]> = {
@@ -246,6 +248,8 @@ export async function draftProject(input: DraftInput, generate: Generate | null 
         ...fresh,
         // Without a model, GitHub's details only improve on the saved text where they say something.
         title: current.title,
+        icon: current.icon,
+        tagline: current.tagline,
         description: fresh.description || current.description,
         status: current.status,
         stack: list([...current.stack, ...fresh.stack], 12, 40),
@@ -287,6 +291,8 @@ export async function draftProject(input: DraftInput, generate: Generate | null 
     project = {
       ...base,
       title: oneLine(out.title, 80) || base.title,
+      // Not cut to length like the rest: a shortened tagline is what this field exists to avoid. Too long is retried.
+      tagline: out.tagline.replace(/\s+/g, " ").trim() || base.tagline,
       description: oneLine(out.description, 240) || base.description,
       details: cut(out.details, 6000),
       category: oneLine(out.category, 40),

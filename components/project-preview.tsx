@@ -3,15 +3,13 @@ import type { Project } from "@/lib/types";
 
 const stepClass = ["pv-a1", "pv-a2", "pv-a3", "pv-a4", "pv-a5"];
 
-/** The visual at the top of a project card: a looping mini demo, or a screenshot or GIF framed on the backdrop. */
+/** The visual at the top of a project card, 16:9: the project's image on its own, or a looping mini demo. */
 export function ProjectPreview({ project, className = "mb-3 rounded-[10px]" }: { project: Project; className?: string }) {
   const { preview } = project;
   return (
-    <div className={`relative aspect-[16/10.4] overflow-hidden scene-${project.backdrop} ${className}`}>
+    <div className={`pv-frame relative aspect-video overflow-hidden ${className}`}>
       {preview.kind === "image" ? (
-        <div className="pv-shot">
-          <img src={preview.src} alt={preview.alt} className="size-full object-cover" />
-        </div>
+        <img src={preview.src} alt={preview.alt} className="size-full object-cover" />
       ) : (
         <div className={`pv ${project.window === "light" ? "pv-light" : ""}`} aria-hidden="true">
           <Visual preview={preview} />

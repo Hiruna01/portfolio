@@ -1,8 +1,12 @@
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 import { articleItem, postItem, postWhere, projectItem } from "../content";
+import { plainIntro, withDefaults } from "../profile";
 import { getArticles, getPosts, getProfile, getProjects, searchContent } from "../store";
-import type { ChatEvent, Item } from "../types";
+import type { Article, ChatEvent, Item } from "../types";
+
+/** Articles still being written are listed on the page as "Soon"; the agent never sees them. */
+const published = (articles: Article[]) => articles.filter((a) => !a.draft);
 
 // The agent's tools. All of them only read saved site content.
 //   - Data tools fetch records from the database for the model to read.
@@ -78,7 +82,7 @@ export function createTools(run: ToolRun) {
 
   const listArticles = tool(
     async () => {
-      const articles = await getArticles();
+      const articles = published(await getArticles());
       for (const article of articles) run.read.push(articleItem(article));
       step(`listed articles, ${count(articles.length, "result", "results")}`);
       return json(articles.map((a) => ({ id: a.id, title: a.title, date: a.date, reading_time: a.readingTime, summary: a.summary, topics: a.tags })));
@@ -122,13 +126,24 @@ export function createTools(run: ToolRun) {
 
   const getProfileTool = tool(
     async () => {
-      const profile = await getProfile();
+      const [saved, projects] = await Promise.all([getProfile(), getProjects()]);
+      const profile = withDefaults(saved);
       step("read my profile");
-      return json({ name: profile.name, tagline: profile.tagline, background: profile.background, focus_areas: profile.focus });
+      return json({
+        name: profile.name,
+        role: profile.role,
+        tagline: profile.tagline,
+        based_in: profile.location.name,
+        intro: plainIntro(profile, projects),
+        background: profile.background,
+        focus_areas: profile.focus,
+        experience: profile.experience.map((j) => ({ name: j.name, role: j.role, period: j.period, description: j.text })),
+        hobbies: profile.hobbies,
+      });
     },
     {
       name: "get_profile",
-      description: "Read who I am: my background and the kinds of work I focus on. Use it for questions about me rather than a specific project.",
+      description: "Read who I am: where I am based, my background, my experience (roles and periods), the kinds of work I focus on, and my hobbies. Use it for questions about me rather than a specific project.",
       schema: z.object({}),
     },
   );
@@ -187,7 +202,7 @@ export function createTools(run: ToolRun) {
 
   const showArticles = tool(
     async ({ ids: wanted }) => {
-      const { found, reply } = pick(await getArticles(), wanted);
+      const { found, reply } = pick(published(await getArticles()), wanted);
       if (found.length) run.emit({ t: "ui", block: { kind: "articles", items: found } });
       return reply;
     },
