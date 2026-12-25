@@ -32,9 +32,9 @@ const MONO = "meta";
 
 export default function ProjectPage({ params }: PageProps<"/projects/[id]">) {
   return (
-    <main className="column pt-[clamp(2.5rem,8vh,4.5rem)] pb-28">
-      <div className="mb-12 flex items-center justify-between">
-        <Link href="/#projects" className="inline-flex items-center gap-1.5 text-[14px] text-soft transition-colors hover:text-strong">
+    <main className="column pt-[clamp(2.5rem,8vh,4.5rem)] pb-28 max-sm:pt-6">
+      <div className="mb-12 flex items-center justify-between max-sm:mb-9">
+        <Link href="/#projects" className="-my-2.5 inline-flex items-center gap-1.5 py-2.5 text-[14px] text-soft transition-colors hover:text-strong">
           <ArrowLeft className="size-4" strokeWidth={1.6} aria-hidden="true" />
           All projects
         </Link>
@@ -76,12 +76,12 @@ async function ProjectDetail({ params }: { params: PageProps<"/projects/[id]">["
             {done ? "Completed" : "In progress"}
           </span>
           {project.links.live && (
-            <a href={project.links.live} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13.5px] text-strong shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-hover">
+            <a href={project.links.live} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13.5px] text-strong max-sm:px-4 max-sm:py-2.5 shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-hover">
               Live link <ArrowUpRight className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
             </a>
           )}
           {project.links.github && (
-            <a href={project.links.github} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13.5px] text-strong shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-hover">
+            <a href={project.links.github} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13.5px] text-strong max-sm:px-4 max-sm:py-2.5 shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-hover">
               GitHub <GitHubIcon className="size-3.5" />
             </a>
           )}

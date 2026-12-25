@@ -6,7 +6,7 @@ import { OPEN_DELAY_MS } from "@/lib/globe";
 
 /**
  * A link in a sentence with a card that opens under it (`.preview-card` in globals.css): after a
- * short pause under the pointer, at once on keyboard focus, or on a tap on a touch screen. The card is
+ * short pause under the pointer, at once on keyboard focus, or on a tap on a touch screen (a link is followed instead). The card is
  * nudged sideways to stay inside the window. `onOpen` is told the moment the pointer arrived, so a
  * globe inside can time its flight from it.
  */
@@ -85,7 +85,8 @@ export function Preview({
         if (!ref.current?.contains(event.relatedTarget as Node)) hide();
       }}
       onClick={(event) => {
-        if (finePointer() || (event.target as Element).closest(".card")) return;
+        // A tap opens the card, except on a link, which simply goes where it points.
+        if (finePointer() || (event.target as Element).closest(".card, a")) return;
         event.preventDefault();
         if (open) hide();
         else show(0);

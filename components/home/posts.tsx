@@ -171,7 +171,7 @@ export function PostRows({ posts, from }: { posts: Post[]; from: number }) {
               type="button"
               onClick={close}
               aria-label="Close"
-              className="absolute top-2.5 right-2.5 grid size-8 cursor-pointer place-items-center rounded-full bg-raise/90 text-strong shadow-[0_1px_3px_rgb(0_0_0/0.15)] ring-1 ring-black/5 backdrop-blur-sm transition-colors hover:bg-raise"
+              className="absolute top-2.5 right-2.5 grid size-8 cursor-pointer place-items-center rounded-full bg-raise/90 max-sm:size-10 text-strong shadow-[0_1px_3px_rgb(0_0_0/0.15)] ring-1 ring-black/5 backdrop-blur-sm transition-colors hover:bg-raise"
             >
               <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -189,14 +189,14 @@ export function PostRows({ posts, from }: { posts: Post[]; from: number }) {
                 <Markdown>{post.details || post.summary}</Markdown>
               </div>
               <div className="mt-5 flex items-center justify-between gap-3">
-                <button type="button" onClick={close} className="h-[34px] cursor-pointer rounded-[10px] px-3 text-[14px] text-soft shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-hover hover:text-strong">
+                <button type="button" onClick={close} className="h-[34px] cursor-pointer rounded-[10px] px-3 text-[14px] text-soft max-sm:h-11 max-sm:px-4 shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-hover hover:text-strong">
                   Close
                 </button>
                 <a
                   href={post.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] bg-strong px-3 text-[14px] font-medium text-bg transition-opacity hover:opacity-85"
+                  className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] bg-strong px-3 text-[14px] max-sm:h-11 max-sm:flex-1 max-sm:justify-center max-sm:px-4 font-medium text-bg transition-opacity hover:opacity-85"
                 >
                   {verbFor(post.kind)}
                   {where.platform ? ` on ${where.platform}` : ""}

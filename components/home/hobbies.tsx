@@ -62,6 +62,9 @@ function Hobby({ text, kind, onSeen }: { text: string; kind: Kind; onSeen: () =>
     setOn(false);
     if (kind === "people") peekChat(null);
   };
+  // A tap has no "pointer left", so what it starts ends by itself.
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const n = [...text].length;
 
   return (
@@ -75,8 +78,10 @@ function Hobby({ text, kind, onSeen }: { text: string; kind: Kind; onSeen: () =>
       onPointerLeave={(event) => event.pointerType === "mouse" && stop()}
       onPointerUp={(event) => {
         if (event.pointerType === "mouse") return;
-        if (on) stop();
-        else start();
+        window.clearTimeout(timer.current);
+        if (on) return stop();
+        start();
+        timer.current = window.setTimeout(stop, 3200);
       }}
       onFocus={start}
       onBlur={stop}
@@ -197,7 +202,8 @@ const r = (value: number) => Math.round(value * 10) / 10;
  * The arrow's shape, in viewport pixels. It leaves from under the end of the words, sags below the
  * line, sweeps out into the margin right of the column in one long curve, and climbs back in to end
  * just under the contact links, with an open head pointing up at them. "say hi!" sits in the margin
- * beside the head; on a narrow screen the sweep stays on screen and the words go under the head.
+ * beside the head; on a narrow screen the sweep stays on screen and the words go above the links, or
+ * under the head once the links have docked at the top.
  */
 function sayHiPath(words: Box, contacts: Box, column: Box, viewport: number) {
   const sx = words.right - Math.min(26, words.width * 0.3);
@@ -226,6 +232,8 @@ function sayHiPath(words: Box, contacts: Box, column: Box, viewport: number) {
 
   const text = roomy
     ? { x: r(Math.max(contacts.right + 16, ex + 34)), y: r(ey + 34), anchor: "start" as const }
-    : { x: r(ex - 14), y: r(ey + 30), anchor: "end" as const };
+    : contacts.top > 44
+      ? { x: r(contacts.right - 12), y: r(contacts.top - 1), anchor: "end" as const }
+      : { x: r(ex - 14), y: r(ey + 30), anchor: "end" as const };
   return { line, head, text };
 }

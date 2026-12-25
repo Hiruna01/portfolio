@@ -76,7 +76,7 @@ export default async function Home() {
           <SceneCanvas part="hero" {...art} />
         </div>
       )}
-      <main className="column home" data-scene={scene.foot ? "" : undefined}>
+      <main className="column home" data-hero={scene.hero ? "" : undefined} data-scene={scene.foot ? "" : undefined}>
         <Identity name={profile.name} role={profile.role} photo={profile.photo} email={profile.email} links={profile.links} />
 
         <section className="intro">
@@ -138,12 +138,15 @@ export default async function Home() {
                 <li key={p.id} className="arrive" style={order(projectsAt + 1 + i)}>
                   <Link href={`/projects/${p.id}`} className="row" data-id={p.id} data-card={`project:${p.id}`}>
                     <ProjectMark project={p} />
-                    <span className="row-name">{p.title}</span>
-                    <span className="row-desc max-sm:hidden">{p.tagline || p.description}</span>
-                    {p.status === "in-progress" && <span className="badge">Building</span>}
-                    <span className="leader" />
-                    <span className="row-meta">{year(p.date)}</span>
-                    <EndArrow />
+                    {/* One line on a wide screen; on a phone the tagline goes under the title (`.row-main`). */}
+                    <span className="row-main">
+                      <span className="row-name">{p.title}</span>
+                      {p.status === "in-progress" && <span className="badge">Building</span>}
+                      <span className="leader" />
+                      <span className="row-meta">{year(p.date)}</span>
+                      <EndArrow />
+                    </span>
+                    <span className="row-desc">{p.tagline || p.description}</span>
                   </Link>
                 </li>
               ))}

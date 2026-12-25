@@ -104,18 +104,5 @@ export function SceneCanvas({ part, scenes, timeZone, grey = false, moving = tru
     };
   }, [part, list, timeZone, grey, moving, night, px]);
 
-  // Tells the chat launcher when the footer's picture is behind it (globals.css).
-  useEffect(() => {
-    const host = ref.current?.parentElement;
-    if (part !== "foot" || !host) return;
-    const root = document.documentElement;
-    const observer = new IntersectionObserver(([entry]) => root.toggleAttribute("data-scene-near", entry.isIntersecting), { rootMargin: "0px 0px -72px 0px" });
-    observer.observe(host);
-    return () => {
-      observer.disconnect();
-      root.removeAttribute("data-scene-near");
-    };
-  }, [part]);
-
   return <canvas ref={ref} className="scene-canvas" />;
 }

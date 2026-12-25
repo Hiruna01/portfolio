@@ -59,7 +59,10 @@ export function PlaceCard({ place }: { place: Place }) {
                 onZoom={(scale) => scale >= DEEP && found("zoom")}
               />
             )}
-            <span className="globe-hint">drag · scroll</span>
+            <span className="globe-hint">
+              drag · <span className="pointer-coarse:hidden">scroll</span>
+              <span className="hidden pointer-coarse:inline">pinch</span>
+            </span>
           </span>
           <span className="card-line">
             {place.name}

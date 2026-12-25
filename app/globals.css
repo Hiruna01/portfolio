@@ -111,7 +111,8 @@ body {
    Closed preview cards wait beside their links and can reach past a phone's edge, so the column
    clips sideways overflow (clip, not hidden: no scroll container, so the identity still sticks). */
 .column {
-  width: min(100% - 2 * clamp(1.25rem, 4vw, 2rem), 40rem);
+  /* On its side, a phone's notch can be wider than the usual margin. */
+  width: min(100% - 2 * max(clamp(1.25rem, 4vw, 2rem), env(safe-area-inset-left), env(safe-area-inset-right)), 40rem);
   margin-inline: auto;
 }
 .site-root {
@@ -173,6 +174,13 @@ body {
     height: 288px;
   }
 }
+/* No room beside the text: the hero's art becomes a band of its own, and the name starts below it
+   (BAND_WIDTH in components/scene/engine.ts). */
+@media (max-width: 900px) {
+  .scene-hero {
+    height: 11rem;
+  }
+}
 .home[data-scene] {
   padding-bottom: 0;
 }
@@ -199,6 +207,11 @@ body {
 @media (max-width: 640px) {
   .home {
     padding-top: 4rem;
+  }
+}
+@media (max-width: 900px) {
+  .home[data-hero] {
+    padding-top: 11rem;
   }
 }
 /* A named thing in a sentence: a project with its mark. */
@@ -260,6 +273,11 @@ body {
 .globe:hover .globe-hint {
   opacity: 1;
 }
+@media (hover: none) {
+  .globe-hint {
+    opacity: 1;
+  }
+}
 
 /* ---------- Identity (components/home/identity.tsx) ----------
    My photo, name and role at the top of the page, and the contact icons at the right. It is sticky:
@@ -276,6 +294,7 @@ body {
 @media (max-width: 640px) {
   .identity {
     top: 15px;
+    gap: 0.5rem;
   }
 }
 .identity-avatar,
@@ -404,9 +423,24 @@ html[data-hello] .photo::after {
   color: var(--strong);
   background: var(--hover);
 }
+/* On a phone the buttons grow for a thumb: 44px tall and as wide as the space beside the name allows
+   (about 40px). The last icon's own margin is taken back, so it still lines up with the text's edge. */
 @media (max-width: 640px) {
   .contact-icon {
-    width: 29px;
+    width: 40px;
+    height: 44px;
+  }
+  .contacts {
+    gap: 0;
+    margin-right: -10px;
+  }
+  .contacts > .contact-icon,
+  .contacts > .eclipse {
+    width: clamp(26px, (100vw - 190px) / 5, 44px);
+    height: 44px;
+  }
+  .contacts > .hand-note {
+    right: 10px;
   }
 }
 /* A handwritten note under the contact icons (LinkedIn's dodge, a copied address). */
@@ -563,6 +597,14 @@ html[data-hello] .photo::after {
 }
 .card-link .card-media > :first-child {
   transition: filter var(--move) var(--ease-out);
+}
+/* A touch screen has no hover to bring the arrow up, so it is there from the start. */
+@media (hover: none) {
+  .card-link .card-open > span {
+    opacity: 1;
+    scale: 1;
+    filter: none;
+  }
 }
 .card-link:hover .card-media > :first-child {
   filter: brightness(0.94);
@@ -998,7 +1040,15 @@ html[data-hello] .photo::after {
     flex: 1 1 auto;
   }
 }
+/* A project's title line. On a wide screen it dissolves into the row, with the tagline after the title. */
+.row-main {
+  display: contents;
+}
+.row-main > :not(.row-name) {
+  order: 2;
+}
 .row-desc {
+  order: 1;
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -1192,6 +1242,71 @@ html[data-slow] .pointer-card-media > * {
   .row-highlight {
     display: none;
   }
+  /* No pointer to rest on a row, so it lights while it is pressed. */
+  a.row {
+    -webkit-tap-highlight-color: transparent;
+  }
+  a.row::before {
+    content: "";
+    position: absolute;
+    inset: 0 -8px;
+    z-index: -1;
+    border-radius: 10px;
+    background: var(--hover);
+    opacity: 0;
+    transition: opacity 240ms var(--ease-out);
+  }
+  a.row:active::before {
+    opacity: 1;
+    transition-duration: 0s;
+  }
+}
+/* On a phone: rows a thumb can hit, dates and marks level with a title's first line, and a project's
+   tagline on its own line, since there is no pointer to bring up its card. */
+@media (max-width: 640px) {
+  .row {
+    min-height: 44px;
+    padding: 10px 0;
+    align-items: flex-start;
+  }
+  .row > .mark {
+    margin-top: 2px;
+  }
+  .row > .row-meta,
+  .row > .soon {
+    line-height: 24px;
+  }
+  .soon {
+    margin: -10px 0 -10px -12px;
+    padding: 10px 0 10px 12px;
+  }
+  .row:has(> .row-main) {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 0 10px;
+  }
+  .row-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .row-main > .row-name {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .row-main > .leader {
+    min-width: 12px;
+  }
+  .row-main + .row-desc {
+    grid-column: 2;
+    white-space: normal;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--soft);
+  }
 }
 
 /* ---------- Footer clock: digits roll like a counter ----------
@@ -1263,6 +1378,14 @@ html[data-slow] .pointer-card-media > * {
 }
 .egg-toast .egg-shape {
   --done: 1;
+}
+/* On a phone it rises clear of the chat launcher. */
+@media (max-width: 640px) {
+  .egg-toast {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    width: max-content;
+    max-width: calc(100vw - 32px);
+  }
 }
 @keyframes toast-in {
   from {
@@ -1444,24 +1567,27 @@ html[data-scribble] .identity-name::selection {
     translate: 0 -5px;
   }
 }
-/* On a phone the launcher shrinks to its face over the footer's scene, so it does not cover the picture. */
+/* On a phone the launcher shrinks to its face once the page is scrolled, so it covers little of the rows and
+   the footer's scene. */
 .chat-launcher-words {
   overflow: hidden;
   white-space: nowrap;
 }
 @media (max-width: 640px) {
   .chat-launcher {
+    right: calc(1rem + env(safe-area-inset-right));
+    bottom: calc(1rem + env(safe-area-inset-bottom));
     transition-property: translate, scale, opacity, box-shadow, gap, padding;
   }
   .chat-launcher-words {
     max-width: 10rem;
     transition: max-width 240ms var(--ease-out), opacity 160ms ease;
   }
-  [data-scene-near] .chat-launcher {
+  [data-scrolled] .chat-launcher {
     gap: 0;
     padding-right: 6px;
   }
-  [data-scene-near] .chat-launcher-words {
+  [data-scrolled] .chat-launcher-words {
     max-width: 0;
     opacity: 0;
   }
@@ -1496,6 +1622,22 @@ html[data-scribble] .identity-name::selection {
 }
 .chat-panel[data-open] {
   transition: opacity 180ms ease, transform 240ms var(--ease-out), visibility 0s;
+}
+/* On a phone it fills the screen, or what the keyboard leaves of it (the visual viewport, chat-widget.tsx). */
+@media (max-width: 640px) {
+  .chat-panel {
+    inset: var(--view-top, 0px) 0 auto;
+    width: auto;
+    height: var(--view-height, 100dvh);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 0;
+  }
+  .chat-panel[data-keyboard] {
+    padding-bottom: 0;
+  }
+  html[data-chat] {
+    overflow: hidden;
+  }
 }
 /* ---------- Print: only the page, with a line of thanks at the end ---------- */
 @media print {
@@ -1693,6 +1835,26 @@ html[data-scribble] .identity-name::selection {
       opacity: 0;
       transform: translateY(10px) scale(0.98);
     }
+  }
+  @keyframes post-sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* On a phone the popup is a sheet that slides up from the bottom, within reach of a thumb. */
+@media (max-width: 640px) {
+  .post-dialog {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 3rem);
+    margin: auto 0 0;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
+  }
+  .post-dialog[open] {
+    animation: post-sheet-in 320ms var(--ease-out);
   }
 }
 

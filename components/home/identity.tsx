@@ -31,9 +31,11 @@ export function Identity({ name, role, photo, email, links }: Props) {
       frame = 0;
       const main = box.current?.parentElement;
       if (!main || !box.current) return;
-      // From rest to where it sticks (`.home` and `.identity` in globals.css).
+      // From rest to where it sticks (`.home` and `.identity` in globals.css). With a band of art above
+      // it (phones), it only changes over the last stretch, not while the art is still in view.
       const travel = Math.max(1, parseFloat(getComputedStyle(main).paddingTop) - parseFloat(getComputedStyle(box.current).top));
-      const p = Math.min(1, Math.max(0, window.scrollY / travel));
+      const stretch = Math.min(travel, 64);
+      const p = Math.min(1, Math.max(0, (window.scrollY - travel + stretch) / stretch));
       const e = p * (2 - p);
       avatar.current?.style.setProperty("scale", String(1 - 0.24 * e));
       words.current?.style.setProperty("translate", `${-10 * e}px 0`);
@@ -184,7 +186,7 @@ export function Identity({ name, role, photo, email, links }: Props) {
               </a>
             );
           })}
-          <span className="mx-1.5 h-4 w-px bg-line max-sm:mx-1" aria-hidden="true" />
+          <span className="mx-1.5 h-4 w-px bg-line max-sm:hidden" aria-hidden="true" />
           <ThemeToggle />
           {note && (
             <span key={note.id} className="hand-note" aria-hidden="true">

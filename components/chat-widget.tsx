@@ -3,7 +3,7 @@
 import { ChevronRight, Plus, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { found } from "@/components/eggs/registry";
+import { finePointer, found } from "@/components/eggs/registry";
 import AIOrbFace, { type Pose } from "@/components/smoothui/ai-orb-face";
 import type { ChatEvent, Item, UiBlock } from "@/lib/types";
 import { ChatResults } from "./chat-blocks";
@@ -107,10 +107,45 @@ export function ChatWidget({ name, suggestions, enabled }: Props) {
     else delete root.dataset.chat;
   }, [open]);
 
+  // On a phone the panel fills the part of the screen above the keyboard. iOS slides the page up behind
+  // the keyboard instead of shrinking it, so the size comes from the visual viewport (`.chat-panel`).
+  const panelRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const view = window.visualViewport;
+    const panel = panelRef.current;
+    if (!open || !view || !panel) return;
+    const fit = () => {
+      if (view.scale > 1.01) return; // zoomed in by the reader
+      panel.style.setProperty("--view-top", `${view.offsetTop}px`);
+      panel.style.setProperty("--view-height", `${view.height}px`);
+      panel.toggleAttribute("data-keyboard", document.documentElement.clientHeight - view.height > 120);
+    };
+    fit();
+    view.addEventListener("resize", fit);
+    view.addEventListener("scroll", fit);
+    return () => {
+      view.removeEventListener("resize", fit);
+      view.removeEventListener("scroll", fit);
+    };
+  }, [open]);
+
+  // Once the page is scrolled, a phone's launcher shrinks to its face, so it covers less of the rows (globals.css).
+  useEffect(() => {
+    const root = document.documentElement;
+    const onScroll = () => root.toggleAttribute("data-scrolled", window.scrollY > 80);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // On a touch screen the field waits for a tap: focusing it would raise the keyboard over the suggestions and answers.
+  const focusField = useCallback(() => {
+    if (finePointer()) inputRef.current?.focus();
+  }, []);
   const show = useCallback(() => {
     setOpen(true);
-    window.setTimeout(() => inputRef.current?.focus(), 60);
-  }, []);
+    window.setTimeout(focusField, 60);
+  }, [focusField]);
   const hide = useCallback(() => {
     setOpen(false);
     launcherRef.current?.focus();
@@ -188,7 +223,7 @@ export function ChatWidget({ name, suggestions, enabled }: Props) {
       patch(id, (t) => ({ ...t, answer: t.answer.trim(), pending: false }));
       setOutcome(failed ? "blocked" : KIND.test(question) ? "love" : "done");
       outcomeTimer.current = window.setTimeout(() => setOutcome(null), 2200);
-      inputRef.current?.focus();
+      focusField();
     }
   }
   const askRef = useRef(ask);
@@ -227,15 +262,16 @@ export function ChatWidget({ name, suggestions, enabled }: Props) {
   function reset() {
     abortRef.current?.abort();
     setTurns([]);
-    inputRef.current?.focus();
+    focusField();
   }
 
   function showOnPage(blocks: UiBlock[]) {
     const ids = blocks.flatMap((b) => ("items" in b ? b.items.map((item) => item.id) : []));
     const kind = blocks.find((b) => SECTION[b.kind])?.kind;
     if (!kind) return;
-    if (window.innerWidth < 640) setOpen(false);
-    document.getElementById(SECTION[kind])?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (window.innerWidth <= 640) setOpen(false);
+    // After the panel has closed: on a phone the page behind it cannot scroll while it is open.
+    window.setTimeout(() => document.getElementById(SECTION[kind])?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     const rows = ids.map((id) => document.querySelector<HTMLElement>(`.row[data-id="${CSS.escape(id)}"]`)).filter((row): row is HTMLElement => !!row);
     rows.forEach((row) => (row.dataset.lit = ""));
     window.setTimeout(() => rows.forEach((row) => delete row.dataset.lit), 2600);
@@ -251,12 +287,12 @@ export function ChatWidget({ name, suggestions, enabled }: Props) {
         onClick={show}
         onPointerEnter={() => setNear(true)}
         onPointerLeave={() => setNear(false)}
-        onFocus={() => setNear(true)}
+        onFocus={(event) => event.target.matches(":focus-visible") && setNear(true)}
         onBlur={() => setNear(false)}
         aria-expanded={open}
         aria-controls="chat-panel"
         data-peek={mood === "excited" ? "" : undefined}
-        className={`chat-launcher fixed right-5 bottom-5 z-40 flex h-12 cursor-pointer items-center gap-2.5 rounded-full bg-raise pr-2.5 pl-1.5 text-[14.5px] font-medium text-strong max-sm:right-4 max-sm:bottom-4 ${
+        className={`chat-launcher fixed right-5 bottom-5 z-40 flex h-12 cursor-pointer items-center gap-2.5 rounded-full bg-raise pr-2.5 pl-1.5 text-[14.5px] font-medium text-strong ${
           open ? "pointer-events-none scale-90 opacity-0" : ""
         }`}
       >
@@ -266,12 +302,13 @@ export function ChatWidget({ name, suggestions, enabled }: Props) {
       </button>
 
       <section
+        ref={panelRef}
         id="chat-panel"
         role="dialog"
         aria-label={`Ask ${first}`}
         aria-modal="false"
         data-open={open ? "" : undefined}
-        className="chat-panel fixed right-5 bottom-5 z-50 flex h-[min(620px,calc(100dvh-40px))] w-[392px] flex-col rounded-[20px] bg-raise shadow-[var(--shadow-float)] max-sm:inset-0 max-sm:h-dvh max-sm:w-auto max-sm:rounded-none max-sm:pb-[env(safe-area-inset-bottom)]"
+        className="chat-panel fixed right-5 bottom-5 z-50 flex h-[min(620px,calc(100dvh-40px))] w-[392px] flex-col rounded-[20px] bg-raise shadow-[var(--shadow-float)]"
       >
         <div className="flex items-center gap-2.5 border-b border-line py-3 pr-2.5 pl-3.5">
           <AIOrbFace size={30} pose={open ? headerPose : "idle"} gaze={open} className="chat-orb" />
@@ -390,7 +427,7 @@ function Pill({ children, onClick }: { children: React.ReactNode; onClick: () =>
     <button
       type="button"
       onClick={onClick}
-      className="cursor-pointer rounded-full px-[11px] py-2 text-left text-[13.5px] leading-none text-strong shadow-[inset_0_0_0_1px_var(--line)] transition-[background-color,box-shadow] hover:bg-hover hover:shadow-[inset_0_0_0_1px_var(--dot)]"
+      className="cursor-pointer rounded-full px-[11px] py-2 text-left max-sm:px-3.5 max-sm:py-3 text-[13.5px] leading-none text-strong shadow-[inset_0_0_0_1px_var(--line)] transition-[background-color,box-shadow] hover:bg-hover hover:shadow-[inset_0_0_0_1px_var(--dot)]"
     >
       {children}
     </button>

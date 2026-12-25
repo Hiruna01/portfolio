@@ -47,7 +47,7 @@ export function EggCounter() {
         event.stopPropagation();
         toggleEggs();
       }}
-      className="meta inline-flex cursor-pointer items-center gap-2 transition-colors hover:text-strong"
+      className="meta inline-flex cursor-pointer items-center gap-2 transition-colors hover:text-strong max-sm:-my-3 max-sm:py-3"
       title="Small surprises hidden around this page. Open the list for hints."
     >
       <span className="egg-shape" style={{ "--done": ids.length / EGGS.length } as React.CSSProperties} aria-hidden="true" />

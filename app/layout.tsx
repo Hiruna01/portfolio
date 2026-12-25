@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Caveat, Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { InlineScript } from "@/components/inline-script";
@@ -20,6 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
     description: `${profile.tagline}. Projects, writing and talks by ${profile.name}, with an agent you can ask about any of it.`,
   };
 }
+
+// The art runs to the edges of a phone with a notch (the text keeps clear of it, `.column`), and on
+// Android the page shrinks to make room for the keyboard, so the chat's field stays in view.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" };
 
 // Runs before first paint so a saved dark theme does not flash light.
 const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
