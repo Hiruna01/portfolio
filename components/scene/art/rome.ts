@@ -1,5 +1,5 @@
 import { TAU, clamp, frac, hash, mixc, n1, n2, rough, step, tone, type Scene } from "../engine";
-import { skyDown, drift, heroStars } from "../pieces";
+import { skyDown, drift, heroStars, lift } from "../pieces";
 
 // The Colosseum, Rome.
 const scene: Scene = {
@@ -206,7 +206,7 @@ const scene: Scene = {
     if (night)
       heroStars(a, t, [p.sky[4], p.stone[6], p.stone[7]]);
     for (const [u, y, w, s] of [[0.05, 50, 58, 11], [0.3, 12, 26, 12], [0.6, 14, 34, 13], [0.9, 66, 66, 14]])
-      a.cloud(drift(a, u, 1.4, t), y, w, c, s);
+      a.cloud(drift(a, u, 1.4, t), lift(a, y), w, c, s);
     for (let i = 0; i < 12; i++)
       a.bird(drift(a, i * 0.021 + 0.1, 5, t), 20 + 14 * hash(i, 4) + Math.sin(t + i) * 2, 2 + 1.4 * hash(i, 5), t * 6 + i, night ? p.sky[5] : p.stone[1]);
   },

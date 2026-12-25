@@ -110,6 +110,8 @@ export class Art {
     readonly night: boolean,
     /** The palette groups of the current theme. */
     readonly p: Record<string, Colour[]>,
+    /** True for the hero on phones and small tablets: a band of open sky above the name. */
+    readonly band = false,
   ) {
     this.L = W / s / 2;
     this.h = H / s;
@@ -433,8 +435,11 @@ function skyFade(x: number, y: number, h: number) {
   const lift = (fbm(x * 0.0045, y * 0.012, 9) - 0.5) * 0.34 * step(0, h * 0.36, y);
   return smooth(clamp(y / (h * 0.56) + lift)) * step(0, h * 0.24, y);
 }
+/** Up to this width there is no room beside the text, so the hero is a band above the name (`.scene-hero` in globals.css). */
+const BAND_WIDTH = 900;
 /** Where the hero's art may be: beside the text and above the name, never behind them. */
 function heroRoom(x: number, y: number, w: number, h: number) {
+  if (w <= BAND_WIDTH) return 1 - step(h * 0.72, h - 6, y);
   const away = Math.abs(x - w / 2) - Math.min(320, w / 2 - 20);
   return Math.max(step(6, 90, away), 1 - step(34, 62, y)) * (1 - step(h * 0.6, h - 8, y));
 }
@@ -469,18 +474,21 @@ export class Frame {
   private setUp(scene: Scene, w: number, h: number, night: boolean, grey: boolean) {
     const { el, part } = this;
     const style = STYLES[scene.style];
-    const px = this.px ?? (w < 520 ? style.small : style.px);
+    const band = part === "hero" && w <= BAND_WIDTH;
+    // A whole number of the screen's own pixels, or the squares come out uneven and shimmer.
+    const dots = window.devicePixelRatio || 1;
+    const px = this.px ?? Math.max(1, Math.round((w < 520 ? style.small : style.px) * dots - 0.01)) / dots;
     const W = Math.ceil(w / px);
     const H = Math.round(h / px);
     // The hero is drawn at the same scale as the footer, whose 128 units fill its height.
-    const s = (part === "foot" ? h : w < 760 ? 288 : 384) / px / 128;
+    const s = (part === "foot" ? h : band ? 320 : 384) / px / 128;
     const groups = Object.fromEntries(Object.entries(night ? scene.night : scene.day).map(([k, v]) => [k, v.split(" ").map(rgb)]));
     el.width = W;
     el.height = H;
     el.style.width = `${W * px}px`;
     el.style.height = `${H * px}px`;
 
-    this.art = new Art(W, H, s, night, groups);
+    this.art = new Art(W, H, s, night, groups, band);
     if (part === "foot") scene.still(this.art);
     this.art.keepStill();
     this.img = this.ctx.createImageData(W, H);
@@ -509,7 +517,7 @@ export class Frame {
     const w = host?.clientWidth ?? 0;
     const h = host?.clientHeight ?? 0;
     if (!w || !h) return;
-    const key = [w, h, night, grey].join();
+    const key = [w, h, night, grey, window.devicePixelRatio].join();
     if (scene !== this.scene || key !== this.key) {
       this.setUp(scene, w, h, night, grey);
       this.scene = scene;

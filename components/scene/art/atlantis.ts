@@ -1,5 +1,5 @@
 import { clamp, frac, hash, n1, n2, rough, step, tone, wrap, type Art, type Colour, type Scene } from "../engine";
-import { skyDown, drift, margin } from "../pieces";
+import { skyDown, drift, margin, lift } from "../pieces";
 
 // The city under the sea.
 const scene: Scene = {
@@ -157,7 +157,7 @@ const scene: Scene = {
     const k = clamp(m / 42, 0.32, 1.1);
     jelly(a, -a.L + m, 38 + 5 * Math.sin(t * 0.4), 13 * k, p, t);
     jelly(a, a.L - m * 1.2, 26 + 4 * Math.sin(t * 0.36 + 2), 8 * k, p, t + 2);
-    jelly(a, a.L - m * 0.55, 62 + 5 * Math.sin(t * 0.3 + 4), 10 * k, p, t + 4);
+    jelly(a, a.L - m * 0.55, lift(a, 62) + 5 * Math.sin(t * 0.3 + 4), 10 * k, p, t + 4);
     for (let i = 0; i < 36; i++) {
       const x = (i % 2 ? 1 : -1) * (a.L - m * 2 * hash(i, 71)) + 2 * Math.sin(t + i);
       const y = 100 - wrap(hash(i, 72) * 100 + t * (5 + 5 * hash(i, 73)), 100);

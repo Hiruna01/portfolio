@@ -1,5 +1,5 @@
 import { clamp, fbm, hash, mixc, n1, n2, rough, step, tone, type Art, type Colour, type Scene } from "../engine";
-import { skyDown, drift, heroStars } from "../pieces";
+import { skyDown, drift, heroStars, lift } from "../pieces";
 
 // A fjord under the northern lights.
 const scene: Scene = {
@@ -138,7 +138,7 @@ const scene: Scene = {
     }
     else {
       for (const [u, y, w, s] of [[0.06, 58, 66, 41], [0.34, 13, 30, 42], [0.64, 12, 24, 43], [0.92, 48, 58, 44]])
-        a.cloud(drift(a, u, 1.2, t), y, w, [p.sky[3], p.sky[2], p.sky[1], [255, 255, 255]], s);
+        a.cloud(drift(a, u, 1.2, t), lift(a, y), w, [p.sky[3], p.sky[2], p.sky[1], [255, 255, 255]], s);
       for (let i = 0; i < 4; i++)
         a.bird(drift(a, 0.1 + i * 0.03, 4, t), 26 + i * 5, 3.4, t * 4 + i, p.rock[1]);
     }

@@ -136,8 +136,9 @@ const scene: Scene = {
     if (night) {
       heroStars(a, t, p.star, 260);
       constellation(a, -a.L + m * 0.9, 34, clamp(m / 40, 0.4, 1.2), p.star, t);
-      a.disc(a.L - m, 26, 9, p.sun[0]);
-      a.disc(a.L - m - 4, 24, 8.4, [0, 0, 0, 0]);
+      const x = a.L - m;
+      a.glow(x, 28, 26, p.sky[3], 0.5);
+      a.disc(x, 28, 10, (u, v) => (Math.hypot(u - x + 5, v - 25) < 9 ? null : tone([p.sun[0], p.star[3]], 0.5 + (u - x) / 20)));
     }
     else {
       const x = a.L - m;

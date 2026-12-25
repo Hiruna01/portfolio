@@ -125,7 +125,7 @@ const scene: Scene = {
   hero(a, t) {
     const { p, night } = a;
     const m = margin(a);
-    const k = clamp(m / 42, 0.3, 1);
+    const k = a.band ? 1.1 : clamp(m / 42, 0.3, 1);
     heroStars(a, t, night ? p.star : [p.sky[3], p.sky[4], p.planet[2]], night ? 220 : 80);
     ringed(a, a.L - m, 42, 13 * k, p, 0.32 + 0.02 * Math.sin(t * 0.3));
     const x = -a.L + m * 0.9;

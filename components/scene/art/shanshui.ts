@@ -1,5 +1,5 @@
 import { clamp, frac, hash, mixc, n1, n2, rough, step, tone, type Art, type Colour, type Scene } from "../engine";
-import { skyDown, drift, margin, heroStars } from "../pieces";
+import { skyDown, drift, margin, heroStars, lift } from "../pieces";
 
 // Mountains after a Song dynasty scroll.
 const scene: Scene = {
@@ -157,7 +157,7 @@ const scene: Scene = {
     const k = clamp(m / 42, 0.34, 1.1);
     if (night)
       heroStars(a, t, p.gold, 90);
-    scroll(a, -a.L + m * 0.8 + 3 * Math.sin(t * 0.12), 62, k, line, tone(p.hill, 0.45));
+    scroll(a, -a.L + m * 0.8 + 3 * Math.sin(t * 0.12), lift(a, 62), k, line, tone(p.hill, 0.45));
     scroll(a, a.L - m * 0.8 + 3 * Math.sin(t * 0.1 + 2), 34, k * 0.9, line, tone(p.hill, 0.3));
     scroll(a, 10 + 8 * Math.sin(t * 0.08), 13, 0.42, line, tone(p.hill, 0.5));
     for (let i = 0; i < 5; i++)
